@@ -1,0 +1,17 @@
+{
+  "Metadata": {
+    "title": "ROSE Event Hub",
+    "description": "Tempah temu janji saringan serviks percuma."
+  },
+  "HomePage": {
+    "title": "ROSE Event Hub",
+    "intro": "Tempah temu janji saringan serviks percuma."
+  },
+  "NotFound": {
+    "title": "Halaman tidak dijumpai",
+    "body": "Halaman yang anda cari tidak wujud."
+  },
+  "LocaleSwitcher": {
+    "label": "Bahasa"
+  }
+}

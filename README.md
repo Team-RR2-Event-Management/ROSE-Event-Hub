@@ -1,1 +1,100 @@
-# ROSE-Event-Hub
+# ROSE Event Hub
+
+ROSE Event Hub is a booking system for free events with limited places. Leaders share their own links, and the site works in English and Malay. It is the Northumbria RR2 group project for Challenge 5.
+
+It is built with Next.js 16 (App Router, Cache Components), Supabase (Postgres, Auth, Row Level Security, pg_cron), next-intl, Tailwind CSS 4 and shadcn/ui.
+
+## Setup
+
+You need **Node.js 24**.
+
+```bash
+npm ci
+cp .env.example .env.local      # then fill in the keys (see below)
+npx playwright install chromium # once, for the browser tests
+npm run dev                     # http://localhost:3000 redirects to /en
+```
+
+Get the keys from the Supabase dashboard (Project Settings → API Keys) and put them in `.env.local`:
+
+| Variable                               | Where it can be used                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Browser and server                                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server                                                          |
+| `SUPABASE_SECRET_KEY`                  | **Server only.** Never give it a `NEXT_PUBLIC_` prefix, and never commit it |
+
+## Scripts
+
+| Command                                   | What it does                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run dev`                             | Development server                                                              |
+| `npm run build` / `npm start`             | Production build and server                                                     |
+| `npm run lint`                            | ESLint                                                                          |
+| `npm run format` / `npm run format:check` | Format with Prettier, or check that files are formatted                         |
+| `npm run typecheck`                       | Generates Next.js route types, then runs `tsc`                                  |
+| `npm test`                                | Unit tests (Vitest, `tests/unit`)                                               |
+| `npm run test:e2e`                        | Browser tests (Playwright, `tests/e2e`). Builds and starts the app on port 3100 |
+| `npm run db:types`                        | Regenerates `lib/supabase/database.types.ts` from the linked Supabase project   |
+
+CI (`.github/workflows/ci.yml`) runs lint, format check, type check, unit tests, build and browser tests on every pull request.
+
+## Folders
+
+```
+app/[locale]/           every page, under /en/... or /ms/...
+  (public)/             booking site: event page, booking form, manage my booking (to build)
+  leader/               leader portal (to build)
+  staff/                staff dashboard (to build)
+app/global-not-found.tsx 404 for paths proxy.ts skips (/api, files); other unknown URLs get a translated 404
+i18n/                   locale routing, request config, Link/redirect helpers
+messages/en.json, ms.json  all text the user sees
+lib/supabase/           Supabase clients (browser, server, admin) and session refresh
+proxy.ts                runs on every request: session refresh + locale routing
+supabase/migrations/    database schema (run in filename order)
+tests/unit, tests/e2e   Vitest and Playwright tests
+```
+
+## Rules
+
+**Languages**
+
+- Put every piece of text the user sees in **both** `messages/en.json` and `messages/ms.json`. A unit test fails if their keys differ.
+- Use `Link`, `redirect`, `useRouter` and `usePathname` from `@/i18n/navigation`, not from `next/link` or `next/navigation`. These keep the current language.
+- In Server Actions and Route Handlers, pass the locale explicitly: `getTranslations({ locale, namespace: "Booking" })`. The automatic locale lookup only works in Server Components.
+
+**Supabase**
+
+| Client                  | Use it in                                         | Access rules                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@/lib/supabase/client` | Client Components                                 | The user's access rules apply                                                                                                                                                               |
+| `@/lib/supabase/server` | Server Components, Server Actions, Route Handlers | The logged-in user's access rules apply                                                                                                                                                     |
+| `@/lib/supabase/admin`  | Server code only                                  | **Bypasses all access rules.** Only use it for the public booking pages and the booking functions (`book_slot`, `cancel_booking`, …), after validating input and checking the caller's role |
+
+Other Supabase rules:
+
+- Check who is logged in with `supabase.auth.getClaims()`. Never use `getSession()` on the server.
+
+**Cache Components**
+
+- Any component that reads cookies (including `lib/supabase/server.ts`) or reads `headers()` must be wrapped in `<Suspense>`. Otherwise the build fails with "uncached data outside of `<Suspense>`".
+
+**Next.js 16**
+
+- APIs differ from older tutorials. For example, `middleware.ts` is now `proxy.ts`. Check the docs in `node_modules/next/dist/docs/`.
+
+## Database
+
+The schema lives in `supabase/migrations/`. To apply it to a project, run each file in the Supabase SQL Editor in filename order.
+
+After any schema change, regenerate the types:
+
+```bash
+npx supabase login          # once
+npx supabase link --project-ref <ref>   # once
+npm run db:types
+```
+
+## Troubleshooting
+
+- **Type errors that mention deleted files:** stop `npm run dev`, delete the `.next` folder, and try again.
+- **A 500 error saying "Missing environment variable …":** create `.env.local` from `.env.example`.
