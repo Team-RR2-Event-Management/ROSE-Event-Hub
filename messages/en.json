@@ -1,0 +1,17 @@
+{
+  "Metadata": {
+    "title": "ROSE Event Hub",
+    "description": "Book a free cervical screening appointment."
+  },
+  "HomePage": {
+    "title": "ROSE Event Hub",
+    "intro": "Book a free cervical screening appointment."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist."
+  },
+  "LocaleSwitcher": {
+    "label": "Language"
+  }
+}
