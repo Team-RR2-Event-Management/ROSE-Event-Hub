@@ -1,6 +1,5 @@
 import { z } from "zod"
 
-
 const namePattern = /^[\p{L}\p{M}' ./-]+$/u
 
 // Round 2: stricter rules, after the first test round found six problems.
