@@ -1,10 +1,13 @@
 import { z } from "zod"
 
-// Round 1: the basic rules a developer would write first.
-export const bookingSchema = z.object({
+
+const namePattern = /^[\p{L}\p{M}' ./-]+$/u
+
+// Round 2: stricter rules, after the first test round found six problems.
+export const bookingSchema = z.strictObject({
   slotId: z.uuid(),
-  firstName: z.string().min(1),
-  email: z.email(),
+  firstName: z.string().trim().min(1).max(100).regex(namePattern),
+  email: z.email().max(254),
   over18: z.literal(true),
   privacyConsent: z.literal(true),
   locale: z.enum(["en", "ms"]),
