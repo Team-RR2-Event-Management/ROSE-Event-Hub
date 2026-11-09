@@ -1,5 +1,8 @@
+// Public home page (/en). Placeholder until the event pages (W1-1) are built.
+// The (public) route group holds the public booking pages without adding to the URL.
 import { getTranslations } from "next-intl/server"
 
+/** Title and intro in the visitor's language. */
 export default async function HomePage() {
   const t = await getTranslations("HomePage")
 

@@ -17,9 +17,12 @@ export default defineConfig({
     url: `http://localhost:${port}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: {
-      NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co",
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_placeholder",
-    },
+    // Placeholder keys, unless E2E_STAFF_EMAIL is set (then .env.local's real keys are used).
+    env: process.env.E2E_STAFF_EMAIL
+      ? {}
+      : {
+          NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co",
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_placeholder",
+        },
   },
 })
