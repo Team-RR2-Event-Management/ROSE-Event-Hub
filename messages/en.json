@@ -13,5 +13,27 @@
   },
   "LocaleSwitcher": {
     "label": "Language"
+  },
+  "StaffLogin": {
+    "title": "Staff sign in",
+    "description": "Sign in to manage events and bookings.",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errors": {
+      "invalid_input": "Enter a valid email and your password.",
+      "invalid_credentials": "Wrong email or password.",
+      "not_staff": "This account doesn't have staff access.",
+      "rate_limited": "Too many attempts. Please wait a minute and try again.",
+      "server_error": "Something went wrong. Please try again."
+    }
+  },
+  "StaffArea": {
+    "title": "ROSE Event Hub staff",
+    "signOut": "Sign out",
+    "homeTitle": "Staff dashboard",
+    "signedInAs": "Signed in as {email}",
+    "loading": "Loading…"
   }
 }

@@ -13,5 +13,27 @@
   },
   "LocaleSwitcher": {
     "label": "Bahasa"
+  },
+  "StaffLogin": {
+    "title": "Log masuk kakitangan",
+    "description": "Log masuk untuk mengurus acara dan tempahan.",
+    "emailLabel": "E-mel",
+    "passwordLabel": "Kata laluan",
+    "submit": "Log masuk",
+    "submitting": "Sedang log masuk…",
+    "errors": {
+      "invalid_input": "Masukkan e-mel yang sah dan kata laluan anda.",
+      "invalid_credentials": "E-mel atau kata laluan salah.",
+      "not_staff": "Akaun ini tidak mempunyai akses kakitangan.",
+      "rate_limited": "Terlalu banyak cubaan. Sila tunggu seminit dan cuba lagi.",
+      "server_error": "Berlaku masalah. Sila cuba lagi."
+    }
+  },
+  "StaffArea": {
+    "title": "Kakitangan ROSE Event Hub",
+    "signOut": "Log keluar",
+    "homeTitle": "Papan pemuka kakitangan",
+    "signedInAs": "Log masuk sebagai {email}",
+    "loading": "Memuatkan…"
   }
 }

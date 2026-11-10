@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { bookingSchema } from "@/lib/validation/booking"
+import { bookingSchema } from "@/lib/booking/schema"
 
 // A normal, valid booking. Every test starts from this and changes one thing.
 const good = {
@@ -71,5 +71,34 @@ describe("booking validation: inputs that must be accepted", () => {
 describe("booking validation: inputs that must be rejected", () => {
   it.each(mustReject)("%s rejects %s", (id, description, input) => {
     expect(accepts(input)).toBe(false)
+  })
+})
+
+// W1-2: leader ref codes. Bad codes are dropped, never blocking the booking.
+describe("booking validation: leader ref code", () => {
+  function keptRefCode(refCode: unknown): unknown {
+    const result = bookingSchema.safeParse({ ...good, refCode })
+    expect(result.success).toBe(true)
+    return result.success ? result.data.refCode : undefined
+  }
+
+  it("IV-20 keeps a valid ref code", () => {
+    expect(keptRefCode("a1b2c3d4e5")).toBe("a1b2c3d4e5")
+  })
+
+  it("IV-21 lowercases a ref code typed in capitals", () => {
+    expect(keptRefCode("A1B2C3D4E5")).toBe("a1b2c3d4e5")
+  })
+
+  it("IV-22 drops script-like text but still accepts the booking", () => {
+    expect(keptRefCode("<script>alert(1)</script>")).toBeUndefined()
+  })
+
+  it("IV-23 drops a very long ref code but still accepts the booking", () => {
+    expect(keptRefCode("a".repeat(500))).toBeUndefined()
+  })
+
+  it("IV-24 drops a ref code that is not text but still accepts the booking", () => {
+    expect(keptRefCode(12345)).toBeUndefined()
   })
 })
