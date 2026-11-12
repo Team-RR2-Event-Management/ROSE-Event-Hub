@@ -1,18 +1,11 @@
 "use server"
 
 // C1: staff sign-in and sign-out Server Actions, using the cookie client so Supabase sets the login cookie.
-import { hasLocale } from "next-intl"
-
 import { redirect } from "@/i18n/navigation"
-import { routing } from "@/i18n/routing"
+import { safeLocale } from "@/lib/i18n-locale"
 import { createClient } from "@/lib/supabase/server"
 
 import { staffLoginSchema, type StaffLoginError, type StaffLoginState } from "./schema"
-
-// The bound locale comes back from the browser, so only trust "en" or "ms".
-function safeLocale(locale: string) {
-  return hasLocale(routing.locales, locale) ? locale : routing.defaultLocale
-}
 
 // Maps a Supabase error to one of our message keys, using error.code / status.
 function toLoginError(error: { code?: string; status?: number }): StaffLoginError {
