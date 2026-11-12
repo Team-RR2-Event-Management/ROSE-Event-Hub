@@ -23,7 +23,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className={`${fontClassNames} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* messages={null}: send no translations to the browser by default. Each area that has
+            Client Components adds its own provider with only the namespaces they use
+            (see app/[locale]/staff/layout.tsx). Server Components are unaffected. */}
+        <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
       </body>
     </html>
   )
