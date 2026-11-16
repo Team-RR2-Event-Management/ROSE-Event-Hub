@@ -14,6 +14,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every path except API routes, Next.js internals and files with an extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Every path except /api routes, Next.js and Vercel internals, and static files.
+  // Regex: "api/" or exactly "api" (so /apiary still runs), and only real file extensions,
+  // so a page path that happens to contain a dot is not skipped.
+  matcher:
+    "/((?!api/|api$|_next/|_vercel/|.*\\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|json|webmanifest|js|css|map|woff2?|ttf|pdf)$).*)",
 }
