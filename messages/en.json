@@ -99,5 +99,52 @@
       "not_found": "That event or slot no longer exists.",
       "server_error": "Something went wrong. Please try again."
     }
+  },
+  "PublicEvents": {
+    "upcomingTitle": "Upcoming health screening events",
+    "noEvents": "There are no events open for booking right now.",
+    "loadFailed": "Events can't be loaded right now. Please try again later.",
+    "viewEvent": "View and book",
+    "noSlots": "There are no times left to book for this event.",
+    "allFull": "All times for this event are fully booked.",
+    "bookTitle": "Book your place",
+    "whenLabel": "When",
+    "whereLabel": "Where",
+    "backToEvents": "All events",
+    "loading": "Loading…"
+  },
+  "BookingForm": {
+    "slotLegend": "Choose a time",
+    "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+    "fullWaitlist": "Full – join the waiting list",
+    "full": "Full",
+    "firstNameLabel": "First name",
+    "emailLabel": "Email",
+    "over18Label": "I am 18 or over",
+    "consentLabel": "I agree to ROSE keeping my first name and email for this booking. They are deleted 7 days after the event.",
+    "submit": "Book my place",
+    "submitting": "Booking…",
+    "bookedTitle": "You're booked",
+    "bookedBody": "Your booking reference is {reference}. Please keep it.",
+    "waitlistedTitle": "You're on the waiting list",
+    "waitlistedBody": "Your waiting-list number is {position}. Your reference is {reference}. We'll email you if a place comes up.",
+    "errors": {
+      "slot_full": "Sorry, that time has just filled up. Please choose another.",
+      "slot_closed": "Bookings for that time have closed. Please choose another.",
+      "slot_started": "That time has already started. Please choose another.",
+      "already_booked": "This email already has a booking for this event.",
+      "event_not_open": "This event isn't taking bookings.",
+      "must_be_18_plus": "You must be 18 or over to book.",
+      "slot_not_found": "That time is no longer available. Please choose another.",
+      "consent_required": "Please tick the box to agree to how we keep your details.",
+      "invalid_input": "Please check your name, email and chosen time.",
+      "bot_check": "Sorry, we couldn't accept that. Please wait a few seconds and try again.",
+      "server_error": "Something went wrong. Please try again."
+    }
+  },
+  "PublicError": {
+    "title": "Something went wrong on our side",
+    "body": "We can't load this page right now. Please try again in a few minutes.",
+    "retry": "Try again"
   }
 }

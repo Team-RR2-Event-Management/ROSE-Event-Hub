@@ -99,5 +99,52 @@
       "not_found": "Acara atau slot itu sudah tiada.",
       "server_error": "Ada masalah. Sila cuba lagi."
     }
+  },
+  "PublicEvents": {
+    "upcomingTitle": "Acara saringan kesihatan akan datang",
+    "noEvents": "Tiada acara yang dibuka untuk tempahan sekarang.",
+    "loadFailed": "Acara tidak dapat dimuatkan sekarang. Sila cuba lagi nanti.",
+    "viewEvent": "Lihat dan tempah",
+    "noSlots": "Tiada lagi masa yang boleh ditempah untuk acara ini.",
+    "allFull": "Semua masa untuk acara ini telah penuh ditempah.",
+    "bookTitle": "Tempah tempat anda",
+    "whenLabel": "Bila",
+    "whereLabel": "Di mana",
+    "backToEvents": "Semua acara",
+    "loading": "Memuatkan…"
+  },
+  "BookingForm": {
+    "slotLegend": "Pilih masa",
+    "placesLeft": "{count, plural, other {# tempat lagi}}",
+    "fullWaitlist": "Penuh – sertai senarai menunggu",
+    "full": "Penuh",
+    "firstNameLabel": "Nama pertama",
+    "emailLabel": "E-mel",
+    "over18Label": "Saya berumur 18 tahun ke atas",
+    "consentLabel": "Saya bersetuju ROSE menyimpan nama pertama dan e-mel saya untuk tempahan ini. Ia dipadam 7 hari selepas acara.",
+    "submit": "Tempah tempat saya",
+    "submitting": "Sedang menempah…",
+    "bookedTitle": "Tempahan anda berjaya",
+    "bookedBody": "Rujukan tempahan anda ialah {reference}. Sila simpan.",
+    "waitlistedTitle": "Anda dalam senarai menunggu",
+    "waitlistedBody": "Nombor senarai menunggu anda ialah {position}. Rujukan anda ialah {reference}. Kami akan menghantar e-mel jika ada tempat kosong.",
+    "errors": {
+      "slot_full": "Maaf, masa itu baru sahaja penuh. Sila pilih masa lain.",
+      "slot_closed": "Tempahan untuk masa itu telah ditutup. Sila pilih masa lain.",
+      "slot_started": "Masa itu sudah bermula. Sila pilih masa lain.",
+      "already_booked": "E-mel ini sudah ada tempahan untuk acara ini.",
+      "event_not_open": "Acara ini tidak menerima tempahan.",
+      "must_be_18_plus": "Anda mesti berumur 18 tahun ke atas untuk menempah.",
+      "slot_not_found": "Masa itu tidak lagi tersedia. Sila pilih masa lain.",
+      "consent_required": "Sila tandakan kotak untuk bersetuju dengan cara kami menyimpan butiran anda.",
+      "invalid_input": "Sila semak nama, e-mel dan masa yang dipilih.",
+      "bot_check": "Maaf, kami tidak dapat menerima borang itu. Sila tunggu beberapa saat dan cuba lagi.",
+      "server_error": "Ada masalah. Sila cuba lagi."
+    }
+  },
+  "PublicError": {
+    "title": "Berlaku masalah di pihak kami",
+    "body": "Kami tidak dapat memuatkan halaman ini sekarang. Sila cuba lagi dalam beberapa minit.",
+    "retry": "Cuba lagi"
   }
 }

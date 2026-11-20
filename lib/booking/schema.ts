@@ -1,6 +1,8 @@
 // W2-1, C5, C8: rules for the public booking form, checked before book_slot() is called.
 import { z } from "zod"
 
+import type { BookingError } from "./errors"
+
 // Names: letters in any language, accents, spaces and ' . / - (e.g. "a/l"). Blocks < > ; and digits.
 const namePattern = /^[\p{L}\p{M}' ./-]+$/u
 
@@ -27,3 +29,29 @@ export const bookingSchema = z.strictObject({
 
 /** A booking that has passed bookingSchema. */
 export type BookingInput = z.infer<typeof bookingSchema>
+
+/** W2-6: what book_slot() gave back, shown on the confirmation screen. */
+export type BookingResult = {
+  status: "booked" | "waitlisted"
+  reference: string
+  waitlistPosition: number | null
+}
+
+/**
+ * The booking form's state between submits (used with useActionState).
+ * values re-fills the form after an error, because React resets it after every action.
+ */
+export type BookingFormState = {
+  error: BookingError | null
+  result: BookingResult | null
+  values: Record<string, string>
+  attempt: number
+}
+
+/** The state before the first submit. */
+export const initialBookingFormState: BookingFormState = {
+  error: null,
+  result: null,
+  values: {},
+  attempt: 0,
+}
