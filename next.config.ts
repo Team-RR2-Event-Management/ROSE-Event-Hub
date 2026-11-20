@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,
+    // The Next CLI only warns about upgrades that fix published security advisories.
+    agentUpgrade: "security",
   },
   turbopack: {
     rules: {
