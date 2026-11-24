@@ -33,6 +33,7 @@ async function menuLabels(): Promise<SiteMenuLabels> {
     notifications: t("notifications"),
     leaderSignIn: t("leaderSignIn"),
     myEvents: t("myEvents"),
+    mySignups: t("mySignups"),
   }
 }
 

@@ -80,6 +80,7 @@
     "colActions": "Actions",
     "open": "Open",
     "full": "Full",
+    "fullBadge": "FULL",
     "closedByStaff": "Closed by staff",
     "close": "Close",
     "reopen": "Reopen",
@@ -213,6 +214,14 @@
     "navNotifications": "Notifications",
     "navLabel": "Staff sections",
     "failedCount": "{count, plural, one {# failed email} other {# failed emails}}",
+    "fullCount": "{count, plural, one {# full time} other {# full times}}",
+    "fullTitle": "Full times",
+    "fullEmpty": "No full times. Every upcoming event still has places.",
+    "fullLoadError": "Full times couldn't be loaded. Please try again later.",
+    "fullRow": "{capacity, plural, one {Full (# place)} other {Full (# places)}}",
+    "addTime": "Add a time",
+    "colDate": "Date",
+    "colState": "State",
     "title": "Notifications",
     "failedTitle": "Emails that didn't send",
     "failedEmpty": "No failed emails. Everything has been sent.",
@@ -276,6 +285,8 @@
     "noEvents": "You're not linked to any events yet. ROSE staff will add you.",
     "loadError": "Your events couldn't be loaded. Please try again later.",
     "notOpen": "Not open for booking",
+    "bookForSomeone": "Book for someone",
+    "mySignups": "My signups",
     "columns": {
       "event": "Event",
       "date": "Date",
@@ -386,6 +397,105 @@
     "scan": "SCAN TO BOOK",
     "orVisit": "Or visit:"
   },
+  "LeaderBooking": {
+    "title": "Book a place for someone",
+    "backToEvents": "Back to my events",
+    "loading": "Loading…",
+    "loadError": "This event couldn't be loaded. Please try again later.",
+    "allFull": "Every time is full and this event has no waiting list, so no more bookings can be made.",
+    "slotLegend": "Choose a time",
+    "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+    "fullWaitlist": "Full – waiting list",
+    "full": "Full",
+    "fullWarning": "This time is full. Please try to find her another time. If none suits her, you can add her to the waiting list.",
+    "firstNameLabel": "Her first name",
+    "emailLabel": "Her email (optional)",
+    "emailHint": "Leave empty if she has none. Her emails then come to you.",
+    "herLocaleLegend": "Her language (for her emails)",
+    "localeNames": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    },
+    "over18Label": "She is 18 or over (I have checked, or she ticked this herself).",
+    "consentLabel": "I have explained to her that ROSE keeps her first name, and her email if given, for this booking only, deleted 7 days after the event, and she agrees (or she ticked this herself).",
+    "submit": "Book her place",
+    "submitWaitlist": "Add her to the waiting list",
+    "submitting": "Booking…",
+    "duplicateWarning": "You've already booked {name} for this event. Book again anyway?",
+    "bookAgain": "Book again anyway",
+    "bookedTitle": "Place booked",
+    "bookedBody": "{name} is booked. Her booking reference is {reference}.",
+    "bookedWhen": "Her time: {time}.",
+    "waitlistedTitle": "Added to the waiting list",
+    "waitlistedBody": "{name} is number {position} on this event's waiting list. Her reference is {reference}.",
+    "noSlipWaitlist": "There's no slip while she's on the waiting list. If a place comes up, she (or you, if she has no email) will be emailed, and her slip appears once she accepts.",
+    "viewBooking": "View her booking",
+    "bookAnother": "Book someone else",
+    "errors": {
+      "slot_full": "Sorry, that time has just filled up and has no waiting list. Please choose another.",
+      "slot_closed": "Bookings for that time have closed. Please choose another.",
+      "slot_started": "That time has already started. Please choose another.",
+      "already_booked": "This email already has a booking for this event.",
+      "event_not_open": "This event isn't taking bookings.",
+      "must_be_18_plus": "Please tick the box to confirm she is 18 or over.",
+      "slot_not_found": "That time is no longer available. Please choose another.",
+      "leader_not_linked_to_event": "You're no longer linked to this event. Ask staff to link you again.",
+      "consent_required": "Please tick the box to confirm she agrees to how ROSE keeps her details.",
+      "invalid_input": "Please check her name, email and the chosen time.",
+      "server_error": "Something went wrong. Please try again."
+    }
+  },
+  "LeaderSignups": {
+    "title": "My signups",
+    "intro": "Everyone credited to you: women you booked for, and women who booked through your link or QR code. Emails are never shown here.",
+    "loading": "Loading…",
+    "loadError": "Your signups couldn't be loaded. Please try again later.",
+    "empty": "You haven't signed anyone up yet.",
+    "viaLink": "Booked via your link",
+    "back": "Back to my signups",
+    "backHome": "Back to my events",
+    "slipHeading": "Booking slip",
+    "detail": {
+      "event": "Event",
+      "date": "Date",
+      "time": "Time",
+      "place": "Place",
+      "reference": "Reference",
+      "status": "Status"
+    },
+    "status": {
+      "booked": "Booked",
+      "waitlisted": "Waiting list #{position} (for this event)",
+      "offered": "Place offered",
+      "expired": "Offer expired",
+      "cancelled": "Cancelled",
+      "attended": "Attended",
+      "no_show": "Didn't attend"
+    },
+    "noSlip": {
+      "waitlisted": "No slip: she is on the waiting list (number {position}). A slip becomes available if she accepts a place.",
+      "offered": "No slip yet: she has been offered a place. A slip becomes available once she accepts it.",
+      "expired": "No slip: the offered place wasn't accepted in time.",
+      "cancelled": "No slip: this booking was cancelled.",
+      "attended": "No slip needed: she attended.",
+      "no_show": "No slip: the appointment has passed."
+    }
+  },
+  "Slip": {
+    "heading": "BOOKING SLIP: CONFIRMED APPOINTMENT",
+    "name": "Name",
+    "event": "Event",
+    "when": "When",
+    "where": "Where",
+    "reference": "Booking reference",
+    "bring": "Please bring this slip or your reference, and arrive 10 minutes early.",
+    "download": "Download slip",
+    "languageLabel": "Slip language",
+    "languageNames": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    }
+  },
   "ShareKit": {
     "languageLabel": "Language for the link, QR code and flyer",
     "english": "English",
@@ -414,6 +524,7 @@
     "leaders": "Leaders",
     "notifications": "Notifications",
     "leaderSignIn": "Leader sign in",
-    "myEvents": "My events"
+    "myEvents": "My events",
+    "mySignups": "My signups"
   }
 }
