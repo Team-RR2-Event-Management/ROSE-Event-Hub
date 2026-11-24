@@ -146,5 +146,99 @@
     "title": "Something went wrong on our side",
     "body": "We can't load this page right now. Please try again in a few minutes.",
     "retry": "Try again"
+  },
+  "Emails": {
+    "common": {
+      "greeting": "Hi {firstName},",
+      "forLeader": "You booked this place for {firstName}.",
+      "when": "When",
+      "where": "Where",
+      "reference": "Booking reference",
+      "linkHelp": "If the button doesn't work, copy this link into your browser:",
+      "footer": "ROSE Event Hub. Names and emails are deleted 7 days after the event."
+    },
+    "bookingConfirmed": {
+      "subject": "Your place is booked: {event}",
+      "heading": "You're booked",
+      "body": "Your place at {event} is booked.",
+      "cancelIntro": "Can't come any more? Please cancel so someone else can have your place.",
+      "cancelButton": "Cancel my booking"
+    },
+    "waitlistJoined": {
+      "subject": "You're on the waiting list: {event}",
+      "heading": "You're on the waiting list",
+      "body": "{event} is full right now. Your waiting-list number is {position}. We'll email you if a place comes up.",
+      "leaveButton": "Leave the waiting list"
+    },
+    "waitlistOffer": {
+      "subject": "A place is free for you: {event}",
+      "heading": "A place is free for you",
+      "body": "A place has come up at {event}. Please accept it by {deadline}, or it will go to someone else.",
+      "acceptButton": "Accept my place"
+    },
+    "bookingCancelled": {
+      "subject": "Your booking is cancelled: {event}",
+      "heading": "Your booking is cancelled",
+      "body": "Your place at {event} has been cancelled. You can book again on our website if you change your mind."
+    }
+  },
+  "ActionLink": {
+    "confirmTitle": "Are you still coming?",
+    "confirmButton": "Yes, I'm coming",
+    "cancelTitle": "Cancel your booking",
+    "cancelButton": "Cancel my booking",
+    "leaveTitle": "Leave the waiting list",
+    "leaveButton": "Leave the waiting list",
+    "acceptTitle": "Accept your place",
+    "acceptButton": "Accept my place",
+    "working": "Please wait…",
+    "invalidTitle": "Link not valid",
+    "whenLabel": "When",
+    "loading": "Loading…",
+    "outcomes": {
+      "confirmed": "Thank you. Your place is confirmed.",
+      "cancelled": "Your booking is cancelled.",
+      "left_waitlist": "You've left the waiting list.",
+      "booked": "Your place is booked. We'll email you the details.",
+      "not_active": "This booking is no longer active.",
+      "offer_expired": "Sorry, this offer has expired.",
+      "invalid_or_expired": "This link has expired or has already been used.",
+      "server_error": "Something went wrong. Please try again."
+    }
+  },
+  "StaffNotifications": {
+    "navEvents": "Events",
+    "navNotifications": "Notifications",
+    "navLabel": "Staff sections",
+    "failedCount": "{count, plural, one {# failed email} other {# failed emails}}",
+    "title": "Notifications",
+    "failedTitle": "Emails that didn't send",
+    "failedEmpty": "No failed emails. Everything has been sent.",
+    "loading": "Loading…",
+    "colType": "Email",
+    "colPerson": "For",
+    "colEvent": "Event",
+    "colSlot": "Time",
+    "colFailedAt": "Failed",
+    "unknown": "–",
+    "templates": {
+      "booking_confirmed": "Booking confirmation",
+      "waitlist_joined": "Waiting-list confirmation",
+      "waitlist_offer": "Place offer",
+      "booking_cancelled": "Cancellation",
+      "reminder_3d": "3-day reminder",
+      "reminder_1d": "1-day reminder"
+    },
+    "resendButton": "Resend",
+    "resending": "Sending…",
+    "outcomes": {
+      "resent": "Sent again.",
+      "failed_again": "It failed again. Check the Resend dashboard, or try later.",
+      "too_late": "Too late to resend: the time slot has started or the offer has lapsed.",
+      "not_needed": "Not resent: the booking has changed since (for example, it was cancelled), so this email no longer fits.",
+      "no_recipient": "Can't resend: this booking no longer has an email address.",
+      "already_resent": "This email has already been resent.",
+      "server_error": "Something went wrong. Please try again."
+    }
   }
 }
