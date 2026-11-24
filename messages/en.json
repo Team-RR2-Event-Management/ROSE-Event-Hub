@@ -101,6 +101,8 @@
     }
   },
   "PublicEvents": {
+    "notOpenTitle": "Not open for booking",
+    "notOpenBody": "This event isn't taking bookings. Go back to see the other events.",
     "upcomingTitle": "Upcoming health screening events",
     "noEvents": "There are no events open for booking right now.",
     "loadFailed": "Events can't be loaded right now. Please try again later.",
@@ -273,6 +275,7 @@
     "yourEvents": "Your events",
     "noEvents": "You're not linked to any events yet. ROSE staff will add you.",
     "loadError": "Your events couldn't be loaded. Please try again later.",
+    "notOpen": "Not open for booking",
     "columns": {
       "event": "Event",
       "date": "Date",
@@ -375,5 +378,42 @@
       "attended": "Attended",
       "no_show": "No-show"
     }
+  },
+  "Flyer": {
+    "headline": "FREE CERVICAL SCREENING",
+    "when": "When",
+    "where": "Where",
+    "scan": "SCAN TO BOOK",
+    "orVisit": "Or visit:"
+  },
+  "ShareKit": {
+    "languageLabel": "Language for the link, QR code and flyer",
+    "english": "English",
+    "malay": "Bahasa Melayu",
+    "linkLabel": "Your personal link",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy automatically. The link is selected: copy it by hand.",
+    "qrAlt": "QR code for {event}",
+    "downloadQr": "Download QR code",
+    "downloadFlyer": "Download flyer",
+    "whatsapp": "Share on WhatsApp",
+    "share": "Share",
+    "whatsappText": "Free cervical screening: {title}, {date}. Book your place: {link}"
+  },
+  "SiteMenu": {
+    "appName": "ROSE Event Hub",
+    "barLabel": "Site",
+    "menu": "Menu",
+    "staffHeading": "Staff",
+    "leaderHeading": "Leaders",
+    "home": "Home",
+    "staffSignIn": "Staff sign in",
+    "staffDashboard": "Staff dashboard",
+    "events": "Events",
+    "leaders": "Leaders",
+    "notifications": "Notifications",
+    "leaderSignIn": "Leader sign in",
+    "myEvents": "My events"
   }
 }

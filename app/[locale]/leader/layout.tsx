@@ -13,10 +13,10 @@ import type { ReactNode } from "react"
 
 import { pickMessages } from "@/lib/i18n-messages"
 
-// Namespaces used by Client Components under /leader. Today that's only the login form
-// (components/auth/leader-login-form.tsx). Add a namespace here when a new leader Client
-// Component calls useTranslations.
-const leaderClientNamespaces = ["LeaderLogin"]
+// Namespaces used by Client Components under /leader: the login form
+// (components/auth/leader-login-form.tsx) and the share kit (components/leaders/share-kit.tsx).
+// Add a namespace here when a new leader Client Component calls useTranslations.
+const leaderClientNamespaces = ["LeaderLogin", "ShareKit"]
 
 /**
  * Sends the leader Client Components' strings to the browser.

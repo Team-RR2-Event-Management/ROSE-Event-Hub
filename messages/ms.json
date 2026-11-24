@@ -101,6 +101,8 @@
     }
   },
   "PublicEvents": {
+    "notOpenTitle": "Tidak dibuka untuk tempahan",
+    "notOpenBody": "Acara ini tidak menerima tempahan. Kembali untuk melihat acara lain.",
     "upcomingTitle": "Acara saringan kesihatan akan datang",
     "noEvents": "Tiada acara yang dibuka untuk tempahan sekarang.",
     "loadFailed": "Acara tidak dapat dimuatkan sekarang. Sila cuba lagi nanti.",
@@ -273,6 +275,7 @@
     "yourEvents": "Acara anda",
     "noEvents": "Anda belum dipautkan kepada sebarang acara. Kakitangan ROSE akan menambah anda.",
     "loadError": "Acara anda tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "notOpen": "Tidak dibuka untuk tempahan",
     "columns": {
       "event": "Acara",
       "date": "Tarikh",
@@ -375,5 +378,42 @@
       "attended": "Hadir",
       "no_show": "Tidak hadir"
     }
+  },
+  "Flyer": {
+    "headline": "SARINGAN SERVIKS PERCUMA",
+    "when": "Bila",
+    "where": "Di mana",
+    "scan": "IMBAS UNTUK TEMPAH",
+    "orVisit": "Atau layari:"
+  },
+  "ShareKit": {
+    "languageLabel": "Bahasa untuk pautan, kod QR dan risalah",
+    "english": "English",
+    "malay": "Bahasa Melayu",
+    "linkLabel": "Pautan peribadi anda",
+    "copy": "Salin",
+    "copied": "Pautan disalin.",
+    "copyFailed": "Tidak dapat menyalin secara automatik. Pautan telah dipilih: salin secara manual.",
+    "qrAlt": "Kod QR untuk {event}",
+    "downloadQr": "Muat turun kod QR",
+    "downloadFlyer": "Muat turun risalah",
+    "whatsapp": "Kongsi di WhatsApp",
+    "share": "Kongsi",
+    "whatsappText": "Saringan serviks percuma: {title}, {date}. Tempah tempat anda: {link}"
+  },
+  "SiteMenu": {
+    "appName": "ROSE Event Hub",
+    "barLabel": "Laman",
+    "menu": "Menu",
+    "staffHeading": "Kakitangan",
+    "leaderHeading": "Pemimpin",
+    "home": "Laman utama",
+    "staffSignIn": "Log masuk kakitangan",
+    "staffDashboard": "Papan pemuka kakitangan",
+    "events": "Acara",
+    "leaders": "Pemimpin",
+    "notifications": "Pemberitahuan",
+    "leaderSignIn": "Log masuk pemimpin",
+    "myEvents": "Acara saya"
   }
 }
