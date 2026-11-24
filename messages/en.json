@@ -240,5 +240,140 @@
       "already_resent": "This email has already been resent.",
       "server_error": "Something went wrong. Please try again."
     }
+  },
+  "LeaderLogin": {
+    "title": "Leader sign in",
+    "intro": "Enter your email and we'll send you a six-digit code.",
+    "emailLabel": "Email",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "codeSentNotice": "If {email} belongs to a ROSE leader, we've sent a six-digit code to it. It can take a minute to arrive.",
+    "codeLabel": "Six-digit code",
+    "codeHint": "The code expires after 1 hour.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "resendCode": "Send a new code",
+    "resendIn": "Send a new code in {seconds}s",
+    "useDifferentEmail": "Use a different email",
+    "errors": {
+      "invalid_email": "Enter a valid email address.",
+      "invalid_code_format": "Enter the six-digit code from the email.",
+      "invalid_code": "That code is wrong or has expired. Request a new one.",
+      "not_leader": "This account can't use the leader area.",
+      "rate_limited": "Too many attempts. Please wait a few minutes.",
+      "server_error": "Something went wrong. Please try again."
+    }
+  },
+  "LeaderArea": {
+    "title": "ROSE Event Hub leaders",
+    "signOut": "Sign out",
+    "welcome": "Hello, {name}",
+    "welcomeNoName": "Hello",
+    "loading": "Loading…",
+    "yourEvents": "Your events",
+    "noEvents": "You're not linked to any events yet. ROSE staff will add you.",
+    "loadError": "Your events couldn't be loaded. Please try again later.",
+    "columns": {
+      "event": "Event",
+      "date": "Date",
+      "town": "Town",
+      "status": "Status"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "closed": "Closed",
+      "completed": "Completed"
+    }
+  },
+  "StaffLeaders": {
+    "navLeaders": "Leaders",
+    "title": "Leaders",
+    "loading": "Loading…",
+    "addTitle": "Add a leader",
+    "addHint": "The leader signs in with a code sent to this email. Only staff can add leaders.",
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "addButton": "Add leader",
+    "adding": "Adding…",
+    "noLeaders": "No leaders yet. Add one above.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "linkedEvents": "Linked events",
+      "bookings": "Bookings"
+    },
+    "errors": {
+      "invalid_input": "Enter a name (up to 80 characters) and a valid email.",
+      "email_exists": "Someone with this email already has an account.",
+      "server_error": "Something went wrong. Please try again."
+    },
+    "pageErrors": {
+      "link_failed": "Couldn't link the leader to that event. Please try again.",
+      "unlink_failed": "Couldn't unlink the leader from that event. Please try again."
+    },
+    "backToList": "All leaders",
+    "detailsTitle": "Details",
+    "added": "Added {date}",
+    "noEmail": "No email",
+    "sendCode": "Send login code",
+    "sendingCode": "Sending…",
+    "sendCodeHint": "Emails the leader a fresh six-digit code. You won't see the code.",
+    "codeSent": "A new code has been sent to the leader's email.",
+    "codeRateLimited": "A code was sent less than a minute ago. Please wait a minute and try again.",
+    "codeServerError": "The code couldn't be sent. Please try again.",
+    "countsTitle": "Bookings at a glance",
+    "counts": {
+      "booked": "Booked",
+      "waitlist": "Waiting list",
+      "cancelled": "Cancelled",
+      "attended": "Attended",
+      "noShow": "No-show"
+    },
+    "linksTitle": "Linked events",
+    "noLinks": "Not linked to any events yet.",
+    "linkColumns": {
+      "event": "Event",
+      "date": "Date",
+      "status": "Status",
+      "refCode": "Code",
+      "link": "Personal link"
+    },
+    "linkInputLabel": "Personal link for {event}",
+    "unlink": "Unlink",
+    "unlinkConfirm": "Unlink this leader from the event? Their personal link will stop crediting new bookings. Past bookings keep their credit.",
+    "linkTitle": "Link to an event",
+    "eventLabel": "Event",
+    "linkButton": "Link",
+    "noLinkableEvents": "There are no draft or published events left to link.",
+    "bookingsTitle": "Bookings credited to this leader",
+    "noBookings": "No bookings yet.",
+    "bookingColumns": {
+      "event": "Event",
+      "slot": "Time",
+      "name": "First name",
+      "status": "Status",
+      "bookedBy": "Booked by",
+      "created": "Booked on"
+    },
+    "purgedName": "Removed after the event",
+    "bookedBySelf": "Herself, via the link",
+    "bookedByLeader": "The leader",
+    "eventStatus": {
+      "draft": "Draft",
+      "published": "Published",
+      "closed": "Closed",
+      "completed": "Completed"
+    },
+    "bookingStatus": {
+      "booked": "Booked",
+      "confirmed": "Confirmed",
+      "waitlisted": "Waiting list",
+      "offered": "Offered a place",
+      "expired": "Offer lapsed",
+      "cancelled": "Cancelled",
+      "attended": "Attended",
+      "no_show": "No-show"
+    }
   }
 }

@@ -240,5 +240,140 @@
       "already_resent": "E-mel ini telah pun dihantar semula.",
       "server_error": "Sesuatu tidak kena. Sila cuba lagi."
     }
+  },
+  "LeaderLogin": {
+    "title": "Log masuk pemimpin",
+    "intro": "Masukkan e-mel anda dan kami akan menghantar kod enam digit.",
+    "emailLabel": "E-mel",
+    "sendCode": "Hantar kod",
+    "sending": "Menghantar…",
+    "codeSentNotice": "Jika {email} milik pemimpin ROSE, kami telah menghantar kod enam digit kepadanya. Ia mungkin mengambil masa seminit untuk tiba.",
+    "codeLabel": "Kod enam digit",
+    "codeHint": "Kod ini tamat tempoh selepas 1 jam.",
+    "signIn": "Log masuk",
+    "signingIn": "Sedang log masuk…",
+    "resendCode": "Hantar kod baharu",
+    "resendIn": "Hantar kod baharu dalam {seconds}s",
+    "useDifferentEmail": "Guna e-mel lain",
+    "errors": {
+      "invalid_email": "Masukkan alamat e-mel yang sah.",
+      "invalid_code_format": "Masukkan kod enam digit daripada e-mel.",
+      "invalid_code": "Kod itu salah atau telah tamat tempoh. Minta kod baharu.",
+      "not_leader": "Akaun ini tidak boleh menggunakan ruang pemimpin.",
+      "rate_limited": "Terlalu banyak cubaan. Sila tunggu beberapa minit.",
+      "server_error": "Sesuatu tidak kena. Sila cuba lagi."
+    }
+  },
+  "LeaderArea": {
+    "title": "Pemimpin ROSE Event Hub",
+    "signOut": "Log keluar",
+    "welcome": "Helo, {name}",
+    "welcomeNoName": "Helo",
+    "loading": "Memuatkan…",
+    "yourEvents": "Acara anda",
+    "noEvents": "Anda belum dipautkan kepada sebarang acara. Kakitangan ROSE akan menambah anda.",
+    "loadError": "Acara anda tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "columns": {
+      "event": "Acara",
+      "date": "Tarikh",
+      "town": "Bandar",
+      "status": "Status"
+    },
+    "status": {
+      "draft": "Draf",
+      "published": "Diterbitkan",
+      "closed": "Ditutup",
+      "completed": "Selesai"
+    }
+  },
+  "StaffLeaders": {
+    "navLeaders": "Pemimpin",
+    "title": "Pemimpin",
+    "loading": "Memuatkan…",
+    "addTitle": "Tambah pemimpin",
+    "addHint": "Pemimpin log masuk dengan kod yang dihantar ke e-mel ini. Hanya kakitangan boleh menambah pemimpin.",
+    "nameLabel": "Nama",
+    "emailLabel": "E-mel",
+    "addButton": "Tambah pemimpin",
+    "adding": "Menambah…",
+    "noLeaders": "Belum ada pemimpin. Tambah satu di atas.",
+    "columns": {
+      "name": "Nama",
+      "email": "E-mel",
+      "linkedEvents": "Acara dipautkan",
+      "bookings": "Tempahan"
+    },
+    "errors": {
+      "invalid_input": "Masukkan nama (sehingga 80 aksara) dan e-mel yang sah.",
+      "email_exists": "Seseorang dengan e-mel ini sudah mempunyai akaun.",
+      "server_error": "Sesuatu tidak kena. Sila cuba lagi."
+    },
+    "pageErrors": {
+      "link_failed": "Tidak dapat memautkan pemimpin kepada acara itu. Sila cuba lagi.",
+      "unlink_failed": "Tidak dapat menyahpaut pemimpin daripada acara itu. Sila cuba lagi."
+    },
+    "backToList": "Semua pemimpin",
+    "detailsTitle": "Butiran",
+    "added": "Ditambah {date}",
+    "noEmail": "Tiada e-mel",
+    "sendCode": "Hantar kod log masuk",
+    "sendingCode": "Menghantar…",
+    "sendCodeHint": "Menghantar kod enam digit baharu ke e-mel pemimpin. Anda tidak akan melihat kod itu.",
+    "codeSent": "Kod baharu telah dihantar ke e-mel pemimpin.",
+    "codeRateLimited": "Kod telah dihantar kurang daripada seminit yang lalu. Sila tunggu seminit dan cuba lagi.",
+    "codeServerError": "Kod tidak dapat dihantar. Sila cuba lagi.",
+    "countsTitle": "Ringkasan tempahan",
+    "counts": {
+      "booked": "Ditempah",
+      "waitlist": "Senarai menunggu",
+      "cancelled": "Dibatalkan",
+      "attended": "Hadir",
+      "noShow": "Tidak hadir"
+    },
+    "linksTitle": "Acara dipautkan",
+    "noLinks": "Belum dipautkan kepada sebarang acara.",
+    "linkColumns": {
+      "event": "Acara",
+      "date": "Tarikh",
+      "status": "Status",
+      "refCode": "Kod",
+      "link": "Pautan peribadi"
+    },
+    "linkInputLabel": "Pautan peribadi untuk {event}",
+    "unlink": "Nyahpaut",
+    "unlinkConfirm": "Nyahpaut pemimpin ini daripada acara? Pautan peribadinya tidak lagi akan dikreditkan untuk tempahan baharu. Tempahan lepas kekal dikreditkan.",
+    "linkTitle": "Pautkan kepada acara",
+    "eventLabel": "Acara",
+    "linkButton": "Pautkan",
+    "noLinkableEvents": "Tiada lagi acara draf atau diterbitkan untuk dipautkan.",
+    "bookingsTitle": "Tempahan yang dikreditkan kepada pemimpin ini",
+    "noBookings": "Belum ada tempahan.",
+    "bookingColumns": {
+      "event": "Acara",
+      "slot": "Masa",
+      "name": "Nama pertama",
+      "status": "Status",
+      "bookedBy": "Ditempah oleh",
+      "created": "Ditempah pada"
+    },
+    "purgedName": "Dipadam selepas acara",
+    "bookedBySelf": "Sendiri, melalui pautan",
+    "bookedByLeader": "Pemimpin",
+    "eventStatus": {
+      "draft": "Draf",
+      "published": "Diterbitkan",
+      "closed": "Ditutup",
+      "completed": "Selesai"
+    },
+    "bookingStatus": {
+      "booked": "Ditempah",
+      "confirmed": "Disahkan",
+      "waitlisted": "Senarai menunggu",
+      "offered": "Ditawarkan tempat",
+      "expired": "Tawaran tamat",
+      "cancelled": "Dibatalkan",
+      "attended": "Hadir",
+      "no_show": "Tidak hadir"
+    }
   }
 }
