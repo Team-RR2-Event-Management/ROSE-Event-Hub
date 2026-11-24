@@ -27,6 +27,7 @@ export type SiteMenuKey =
   | "notifications"
   | "leaderSignIn"
   | "myEvents"
+  | "mySignups"
 
 /** One group of links, with an optional heading key (SiteMenu.staffHeading / leaderHeading). */
 export type SiteMenuSection = {
@@ -65,8 +66,14 @@ export function siteMenuSections(role: SiteRole): SiteMenuSection[] {
       heading: "leaderHeading",
       items: [
         { key: "leaderSignIn", href: "/leader/login" },
-        // The leader's own page only for signed-in leaders.
-        ...(role === "leader" ? [{ key: "myEvents" as const, href: "/leader" }] : []),
+        // The leader's own pages only for signed-in leaders: their events, and (L2-1, 24 Nov)
+        // "My signups", everyone credited to them.
+        ...(role === "leader"
+          ? [
+              { key: "myEvents" as const, href: "/leader" },
+              { key: "mySignups" as const, href: "/leader/signups" },
+            ]
+          : []),
       ],
     },
   ]

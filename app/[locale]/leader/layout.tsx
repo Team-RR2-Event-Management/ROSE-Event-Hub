@@ -16,7 +16,10 @@ import { pickMessages } from "@/lib/i18n-messages"
 // Namespaces used by Client Components under /leader: the login form
 // (components/auth/leader-login-form.tsx) and the share kit (components/leaders/share-kit.tsx).
 // Add a namespace here when a new leader Client Component calls useTranslations.
-const leaderClientNamespaces = ["LeaderLogin", "ShareKit"]
+// L2-1/L2-2 (24 Nov): "LeaderBooking" for the book-for-someone form
+// (components/leaders/book-for-someone-form.tsx) and "Slip" for the slip download switch
+// (components/leaders/slip-download.tsx).
+const leaderClientNamespaces = ["LeaderLogin", "ShareKit", "LeaderBooking", "Slip"]
 
 /**
  * Sends the leader Client Components' strings to the browser.

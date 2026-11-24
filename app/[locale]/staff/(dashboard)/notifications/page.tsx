@@ -6,6 +6,10 @@
  * it was for, the event and time, and when it failed. Each row has a Resend button. Failed
  * sends are never retried automatically, so this page is how they get fixed.
  *
+ * Since 24 Nov 2026 it also lists "Full times" above the emails: upcoming times that are full
+ * while their event has no other time with places, each with an "Add a time" link (design
+ * plans/2026-11-24-book-for-someone-design.md 5.5).
+ *
  * Rules: requireStaff() runs before anything is read (inside the Suspense child, as on the
  * other staff pages), and the list is read with the staff member's own signed-in client.
  * No email addresses are shown: staff don't need them to resend.
@@ -23,9 +27,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { buttonVariants } from "@/components/ui/button"
+import { Link } from "@/i18n/navigation"
 import { requireStaff } from "@/lib/auth/guards"
-import { EVENT_TIME_ZONE, formatSlotRange } from "@/lib/events/time"
-import { listFailedEmails } from "@/lib/notifications/queries"
+import { EVENT_TIME_ZONE, formatEventDate, formatSlotRange } from "@/lib/events/time"
+import { listFailedEmails, listFullSlots, type FullSlotAlert } from "@/lib/notifications/queries"
 
 // The email kinds that have a translated name in StaffNotifications.templates.
 const KNOWN_TEMPLATES = [
@@ -47,6 +53,12 @@ export default async function NotificationsPage({
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      {/* Full times first (24 Nov 2026, design 5.5): they need action before women are turned
+          away. Its own Suspense, so a slow or failed read doesn't hold up the emails table. */}
+      <h2 className="text-lg font-semibold">{t("fullTitle")}</h2>
+      <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
+        <FullTimesTable locale={locale as Locale} />
+      </Suspense>
       <h2 className="text-lg font-semibold">{t("failedTitle")}</h2>
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <FailedEmailsTable locale={locale as Locale} />
@@ -110,6 +122,75 @@ async function FailedEmailsTable({ locale }: { locale: Locale }) {
               </TableRow>
             )
           })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+/**
+ * The "Full times" section (24 Nov 2026, design 5.5): every upcoming full time whose event has
+ * no other time with places left, each with an "Add a time" link to that event's add-time form.
+ * Items clear by themselves once staff add a time, a place frees up, or the time passes.
+ *
+ * Checks the visitor is staff first (or redirects to login). A failed read shows its own
+ * message, so the failed-emails table below still loads.
+ *
+ * @param locale - the page's language, for times and links
+ */
+async function FullTimesTable({ locale }: { locale: Locale }) {
+  await requireStaff(locale)
+  const t = await getTranslations("StaffNotifications")
+
+  let alerts: FullSlotAlert[]
+  try {
+    alerts = await listFullSlots()
+  } catch {
+    return (
+      <p role="alert" className="text-destructive">
+        {t("fullLoadError")}
+      </p>
+    )
+  }
+  if (alerts.length === 0) return <p className="text-muted-foreground">{t("fullEmpty")}</p>
+
+  return (
+    // overflow-x-auto lets the table scroll sideways on narrow phones.
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("colEvent")}</TableHead>
+            <TableHead>{t("colDate")}</TableHead>
+            <TableHead>{t("colSlot")}</TableHead>
+            <TableHead>{t("colState")}</TableHead>
+            {/* The last column holds the links; its header is for screen readers only. */}
+            <TableHead>
+              <span className="sr-only">{t("addTime")}</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {alerts.map((alert) => (
+            <TableRow key={alert.slotId}>
+              <TableCell>{alert.eventTitle}</TableCell>
+              <TableCell>{formatEventDate(alert.eventDate, locale)}</TableCell>
+              <TableCell>{formatSlotRange(alert.startsAt, alert.endsAt, locale)}</TableCell>
+              <TableCell>{t("fullRow", { capacity: alert.capacity })}</TableCell>
+              <TableCell>
+                {/* Jumps straight to the event page's add-time form (its section has
+                    id="add-slot"). The event's name is added for screen readers, because
+                    several rows each have an "Add a time" link. */}
+                <Link
+                  href={`/staff/events/${alert.eventId}#add-slot`}
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  {t("addTime")}
+                  <span className="sr-only"> ({alert.eventTitle})</span>
+                </Link>
+              </TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     </div>

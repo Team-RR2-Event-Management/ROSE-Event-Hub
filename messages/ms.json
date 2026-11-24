@@ -80,6 +80,7 @@
     "colActions": "Tindakan",
     "open": "Dibuka",
     "full": "Penuh",
+    "fullBadge": "PENUH",
     "closedByStaff": "Ditutup oleh kakitangan",
     "close": "Tutup",
     "reopen": "Buka semula",
@@ -213,6 +214,14 @@
     "navNotifications": "Pemberitahuan",
     "navLabel": "Bahagian kakitangan",
     "failedCount": "{count, plural, other {# e-mel gagal}}",
+    "fullCount": "{count, plural, other {# masa penuh}}",
+    "fullTitle": "Masa penuh",
+    "fullEmpty": "Tiada masa penuh. Setiap acara akan datang masih ada tempat.",
+    "fullLoadError": "Masa penuh tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "fullRow": "{capacity, plural, other {Penuh (# tempat)}}",
+    "addTime": "Tambah masa",
+    "colDate": "Tarikh",
+    "colState": "Keadaan",
     "title": "Pemberitahuan",
     "failedTitle": "E-mel yang tidak dihantar",
     "failedEmpty": "Tiada e-mel yang gagal. Semuanya telah dihantar.",
@@ -276,6 +285,8 @@
     "noEvents": "Anda belum dipautkan kepada sebarang acara. Kakitangan ROSE akan menambah anda.",
     "loadError": "Acara anda tidak dapat dimuatkan. Sila cuba lagi nanti.",
     "notOpen": "Tidak dibuka untuk tempahan",
+    "bookForSomeone": "Tempah untuk seseorang",
+    "mySignups": "Pendaftaran saya",
     "columns": {
       "event": "Acara",
       "date": "Tarikh",
@@ -386,6 +397,105 @@
     "scan": "IMBAS UNTUK TEMPAH",
     "orVisit": "Atau layari:"
   },
+  "LeaderBooking": {
+    "title": "Tempah tempat untuk seseorang",
+    "backToEvents": "Kembali ke acara saya",
+    "loading": "Memuatkan…",
+    "loadError": "Acara ini tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "allFull": "Semua masa sudah penuh dan acara ini tiada senarai menunggu, jadi tiada lagi tempahan boleh dibuat.",
+    "slotLegend": "Pilih masa",
+    "placesLeft": "{count, plural, one {# tempat lagi} other {# tempat lagi}}",
+    "fullWaitlist": "Penuh – senarai menunggu",
+    "full": "Penuh",
+    "fullWarning": "Masa ini sudah penuh. Sila cuba cari masa lain untuknya. Jika tiada yang sesuai, anda boleh memasukkannya ke dalam senarai menunggu.",
+    "firstNameLabel": "Nama pertamanya",
+    "emailLabel": "E-melnya (pilihan)",
+    "emailHint": "Biarkan kosong jika dia tiada e-mel. E-melnya akan dihantar kepada anda.",
+    "herLocaleLegend": "Bahasanya (untuk e-melnya)",
+    "localeNames": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    },
+    "over18Label": "Dia berumur 18 tahun ke atas (saya telah menyemak, atau dia sendiri menandakan kotak ini).",
+    "consentLabel": "Saya telah menerangkan kepadanya bahawa ROSE menyimpan nama pertamanya, dan e-melnya jika diberi, untuk tempahan ini sahaja, dipadam 7 hari selepas acara, dan dia bersetuju (atau dia sendiri menandakan kotak ini).",
+    "submit": "Tempah tempatnya",
+    "submitWaitlist": "Masukkan ke senarai menunggu",
+    "submitting": "Menempah…",
+    "duplicateWarning": "Anda sudah menempah untuk {name} bagi acara ini. Tempah sekali lagi?",
+    "bookAgain": "Tempah sekali lagi",
+    "bookedTitle": "Tempat ditempah",
+    "bookedBody": "{name} sudah ditempah. Rujukan tempahannya ialah {reference}.",
+    "bookedWhen": "Masanya: {time}.",
+    "waitlistedTitle": "Dimasukkan ke senarai menunggu",
+    "waitlistedBody": "{name} ialah nombor {position} dalam senarai menunggu acara ini. Rujukannya ialah {reference}.",
+    "noSlipWaitlist": "Tiada slip semasa dia dalam senarai menunggu. Jika ada tempat kosong, dia (atau anda, jika dia tiada e-mel) akan dihantar e-mel, dan slipnya akan tersedia selepas dia menerimanya.",
+    "viewBooking": "Lihat tempahannya",
+    "bookAnother": "Tempah untuk orang lain",
+    "errors": {
+      "slot_full": "Maaf, masa itu baru sahaja penuh dan tiada senarai menunggu. Sila pilih masa lain.",
+      "slot_closed": "Tempahan untuk masa itu telah ditutup. Sila pilih masa lain.",
+      "slot_started": "Masa itu sudah bermula. Sila pilih masa lain.",
+      "already_booked": "E-mel ini sudah ada tempahan untuk acara ini.",
+      "event_not_open": "Acara ini tidak menerima tempahan.",
+      "must_be_18_plus": "Sila tandakan kotak untuk mengesahkan dia berumur 18 tahun ke atas.",
+      "slot_not_found": "Masa itu tidak lagi tersedia. Sila pilih masa lain.",
+      "leader_not_linked_to_event": "Anda tidak lagi dipautkan kepada acara ini. Minta kakitangan memautkan anda semula.",
+      "consent_required": "Sila tandakan kotak untuk mengesahkan dia bersetuju dengan cara ROSE menyimpan butirannya.",
+      "invalid_input": "Sila semak namanya, e-mel dan masa yang dipilih.",
+      "server_error": "Ada masalah. Sila cuba lagi."
+    }
+  },
+  "LeaderSignups": {
+    "title": "Pendaftaran saya",
+    "intro": "Semua yang dikreditkan kepada anda: wanita yang anda tempahkan, dan wanita yang menempah melalui pautan atau kod QR anda. E-mel tidak pernah ditunjukkan di sini.",
+    "loading": "Memuatkan…",
+    "loadError": "Pendaftaran anda tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "empty": "Anda belum mendaftarkan sesiapa lagi.",
+    "viaLink": "Ditempah melalui pautan anda",
+    "back": "Kembali ke pendaftaran saya",
+    "backHome": "Kembali ke acara saya",
+    "slipHeading": "Slip tempahan",
+    "detail": {
+      "event": "Acara",
+      "date": "Tarikh",
+      "time": "Masa",
+      "place": "Tempat",
+      "reference": "Rujukan",
+      "status": "Status"
+    },
+    "status": {
+      "booked": "Ditempah",
+      "waitlisted": "Senarai menunggu #{position} (untuk acara ini)",
+      "offered": "Tempat ditawarkan",
+      "expired": "Tawaran tamat",
+      "cancelled": "Dibatalkan",
+      "attended": "Hadir",
+      "no_show": "Tidak hadir"
+    },
+    "noSlip": {
+      "waitlisted": "Tiada slip: dia dalam senarai menunggu (nombor {position}). Slip akan tersedia jika dia menerima tempat.",
+      "offered": "Belum ada slip: dia telah ditawarkan tempat. Slip akan tersedia selepas dia menerimanya.",
+      "expired": "Tiada slip: tempat yang ditawarkan tidak diterima dalam masa.",
+      "cancelled": "Tiada slip: tempahan ini telah dibatalkan.",
+      "attended": "Slip tidak diperlukan: dia telah hadir.",
+      "no_show": "Tiada slip: temu janji telah berlalu."
+    }
+  },
+  "Slip": {
+    "heading": "SLIP TEMPAHAN: TEMU JANJI DISAHKAN",
+    "name": "Nama",
+    "event": "Acara",
+    "when": "Bila",
+    "where": "Di mana",
+    "reference": "Rujukan tempahan",
+    "bring": "Sila bawa slip ini atau nombor rujukan anda, dan tiba 10 minit lebih awal.",
+    "download": "Muat turun slip",
+    "languageLabel": "Bahasa slip",
+    "languageNames": {
+      "en": "English",
+      "ms": "Bahasa Melayu"
+    }
+  },
   "ShareKit": {
     "languageLabel": "Bahasa untuk pautan, kod QR dan risalah",
     "english": "English",
@@ -414,6 +524,7 @@
     "leaders": "Pemimpin",
     "notifications": "Pemberitahuan",
     "leaderSignIn": "Log masuk pemimpin",
-    "myEvents": "Acara saya"
+    "myEvents": "Acara saya",
+    "mySignups": "Pendaftaran saya"
   }
 }

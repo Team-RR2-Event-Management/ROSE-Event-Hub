@@ -111,3 +111,108 @@ export async function countFailedEmails(): Promise<number> {
   if (error) throw new Error(`countFailedEmails failed: ${error.code}`)
   return count ?? 0
 }
+
+// ---------------------------------------------------------------------------------------------
+// Full-time alerts (24 Nov 2026, design plans/2026-11-24-book-for-someone-design.md 5.5).
+// Staff see every upcoming time that is full, with an "Add a time" button, on the
+// Notifications tab, and the tab's badge counts them. Worked out live from time_slots each time
+// (Siraj chose this over storing notifications), so the list can never go out of date.
+// ---------------------------------------------------------------------------------------------
+
+/** One full time that staff should act on. */
+export type FullSlotAlert = {
+  slotId: string
+  eventId: string
+  eventTitle: string
+  /** "YYYY-MM-DD", the event's day. */
+  eventDate: string
+  /** UTC ISO strings. */
+  startsAt: string
+  endsAt: string
+  /** How many places the full time has. */
+  capacity: number
+}
+
+/** One upcoming slot as listFullSlots reads it (with its event joined in). */
+export type UpcomingSlotRow = {
+  id: string
+  starts_at: string
+  ends_at: string
+  capacity: number
+  /** false once book_slot has filled it (book_slot and cancel_booking keep this up to date) */
+  is_open: boolean
+  closed_by_staff: boolean
+  event: { id: string; title: string; event_date: string }
+}
+
+/**
+ * The rule for which full times to show (pure, so it's unit-tested on its own).
+ *
+ * A time is "full" when is_open is false and staff haven't closed it by hand. Siraj's rule
+ * (24 Nov): a full time is shown only while its event has NO other upcoming time with places
+ * left. Why: "Add a time" creates a new time rather than growing the full one, so without this
+ * the alert would stay up after staff had already acted on it. The FULL badge on the event page
+ * still marks the full time itself.
+ *
+ * @param rows - every upcoming, not-staff-closed slot of published events
+ * @returns the alerts, soonest first
+ */
+export function fullSlotAlerts(rows: UpcomingSlotRow[]): FullSlotAlert[] {
+  // Events that still have a time with places left: none of their full times are alerts.
+  const eventsWithSpace = new Set(
+    rows.filter((row) => row.is_open && !row.closed_by_staff).map((row) => row.event.id),
+  )
+  return rows
+    .filter((row) => !row.is_open && !row.closed_by_staff && !eventsWithSpace.has(row.event.id))
+    .map((row) => ({
+      slotId: row.id,
+      eventId: row.event.id,
+      eventTitle: row.event.title,
+      eventDate: row.event.event_date,
+      startsAt: row.starts_at,
+      endsAt: row.ends_at,
+      capacity: row.capacity,
+    }))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+}
+
+/**
+ * The full times staff should act on, for the Notifications tab.
+ *
+ * Reads with the staff member's own login (RLS: staff may read every slot and event).
+ *
+ * @returns the alerts, soonest first (see fullSlotAlerts for the rule)
+ * @throws Error("listFullSlots failed: <code>") when the database read fails
+ */
+export async function listFullSlots(): Promise<FullSlotAlert[]> {
+  // io() first: the filter below uses the current time, so Next must treat this read as
+  // per-request (the badge is in the staff header, which Next tries to prerender).
+  await io()
+  const supabase = await createClient()
+  // "!inner" on the event join means the event filter drops the slot itself, so only slots of
+  // published events come back. Staff-closed slots are left out here; open ones are kept,
+  // because fullSlotAlerts needs them to tell whether an event still has space.
+  const { data, error } = await supabase
+    .from("time_slots")
+    .select(
+      `id, starts_at, ends_at, capacity, is_open, closed_by_staff,
+       event:events!time_slots_event_id_fkey!inner(id, title, event_date, status)`,
+    )
+    .eq("closed_by_staff", false)
+    .eq("event.status", "published")
+    .gt("starts_at", new Date().toISOString())
+  if (error) throw new Error(`listFullSlots failed: ${error.code}`)
+  return fullSlotAlerts((data ?? []) as UpcomingSlotRow[])
+}
+
+/**
+ * How many full times need attention, for the badge on the Notifications tab.
+ * It reuses listFullSlots, so the badge and the list always agree (the rule needs every
+ * upcoming slot of an event anyway, so a database-side count wouldn't be cheaper).
+ *
+ * @returns the number of alerts
+ * @throws like listFullSlots
+ */
+export async function countFullSlots(): Promise<number> {
+  return (await listFullSlots()).length
+}
