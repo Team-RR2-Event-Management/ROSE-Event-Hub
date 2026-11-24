@@ -146,5 +146,99 @@
     "title": "Berlaku masalah di pihak kami",
     "body": "Kami tidak dapat memuatkan halaman ini sekarang. Sila cuba lagi dalam beberapa minit.",
     "retry": "Cuba lagi"
+  },
+  "Emails": {
+    "common": {
+      "greeting": "Hai {firstName},",
+      "forLeader": "Anda telah menempah tempat ini untuk {firstName}.",
+      "when": "Bila",
+      "where": "Di mana",
+      "reference": "Rujukan tempahan",
+      "linkHelp": "Jika butang tidak berfungsi, salin pautan ini ke dalam pelayar anda:",
+      "footer": "ROSE Event Hub. Nama dan e-mel dipadam 7 hari selepas acara."
+    },
+    "bookingConfirmed": {
+      "subject": "Tempat anda telah ditempah: {event}",
+      "heading": "Tempahan anda berjaya",
+      "body": "Tempat anda di {event} telah ditempah.",
+      "cancelIntro": "Tidak dapat hadir lagi? Sila batalkan supaya orang lain boleh mendapat tempat anda.",
+      "cancelButton": "Batalkan tempahan saya"
+    },
+    "waitlistJoined": {
+      "subject": "Anda dalam senarai menunggu: {event}",
+      "heading": "Anda dalam senarai menunggu",
+      "body": "{event} penuh buat masa ini. Nombor senarai menunggu anda ialah {position}. Kami akan menghantar e-mel jika ada tempat kosong.",
+      "leaveButton": "Keluar dari senarai menunggu"
+    },
+    "waitlistOffer": {
+      "subject": "Ada tempat kosong untuk anda: {event}",
+      "heading": "Ada tempat kosong untuk anda",
+      "body": "Satu tempat telah kosong di {event}. Sila terimanya sebelum {deadline}, atau tempat itu akan diberikan kepada orang lain.",
+      "acceptButton": "Terima tempat saya"
+    },
+    "bookingCancelled": {
+      "subject": "Tempahan anda telah dibatalkan: {event}",
+      "heading": "Tempahan anda telah dibatalkan",
+      "body": "Tempat anda di {event} telah dibatalkan. Anda boleh menempah semula di laman web kami jika anda berubah fikiran."
+    }
+  },
+  "ActionLink": {
+    "confirmTitle": "Adakah anda masih akan hadir?",
+    "confirmButton": "Ya, saya akan hadir",
+    "cancelTitle": "Batalkan tempahan anda",
+    "cancelButton": "Batalkan tempahan saya",
+    "leaveTitle": "Keluar dari senarai menunggu",
+    "leaveButton": "Keluar dari senarai menunggu",
+    "acceptTitle": "Terima tempat anda",
+    "acceptButton": "Terima tempat saya",
+    "working": "Sila tunggu…",
+    "invalidTitle": "Pautan tidak sah",
+    "whenLabel": "Bila",
+    "loading": "Memuatkan…",
+    "outcomes": {
+      "confirmed": "Terima kasih. Tempat anda telah disahkan.",
+      "cancelled": "Tempahan anda telah dibatalkan.",
+      "left_waitlist": "Anda telah keluar dari senarai menunggu.",
+      "booked": "Tempat anda telah ditempah. Kami akan menghantar butirannya melalui e-mel.",
+      "not_active": "Tempahan ini tidak lagi aktif.",
+      "offer_expired": "Maaf, tawaran ini telah tamat tempoh.",
+      "invalid_or_expired": "Pautan ini telah tamat tempoh atau telah digunakan.",
+      "server_error": "Sesuatu tidak kena. Sila cuba lagi."
+    }
+  },
+  "StaffNotifications": {
+    "navEvents": "Acara",
+    "navNotifications": "Pemberitahuan",
+    "navLabel": "Bahagian kakitangan",
+    "failedCount": "{count, plural, other {# e-mel gagal}}",
+    "title": "Pemberitahuan",
+    "failedTitle": "E-mel yang tidak dihantar",
+    "failedEmpty": "Tiada e-mel yang gagal. Semuanya telah dihantar.",
+    "loading": "Memuatkan…",
+    "colType": "E-mel",
+    "colPerson": "Untuk",
+    "colEvent": "Acara",
+    "colSlot": "Masa",
+    "colFailedAt": "Gagal",
+    "unknown": "–",
+    "templates": {
+      "booking_confirmed": "Pengesahan tempahan",
+      "waitlist_joined": "Pengesahan senarai menunggu",
+      "waitlist_offer": "Tawaran tempat",
+      "booking_cancelled": "Pembatalan",
+      "reminder_3d": "Peringatan 3 hari",
+      "reminder_1d": "Peringatan 1 hari"
+    },
+    "resendButton": "Hantar semula",
+    "resending": "Menghantar…",
+    "outcomes": {
+      "resent": "Telah dihantar semula.",
+      "failed_again": "Gagal lagi. Semak papan pemuka Resend, atau cuba sebentar lagi.",
+      "too_late": "Sudah terlambat untuk menghantar semula: slot masa telah bermula atau tawaran telah tamat.",
+      "not_needed": "Tidak dihantar semula: tempahan telah berubah (contohnya, telah dibatalkan), jadi e-mel ini tidak lagi sesuai.",
+      "no_recipient": "Tidak dapat menghantar semula: tempahan ini tidak lagi mempunyai alamat e-mel.",
+      "already_resent": "E-mel ini telah pun dihantar semula.",
+      "server_error": "Sesuatu tidak kena. Sila cuba lagi."
+    }
   }
 }
