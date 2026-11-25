@@ -27,6 +27,8 @@ import { getActionLink } from "./queries"
  * Every result the page can show (each has a message in ActionLink.outcomes):
  *   - confirmed / cancelled / booked: what use_action_token() did;
  *   - left_waitlist: a cancel on a waiting-list booking (worded differently for her);
+ *   - declined: a cancel on an open offer (since 25 Nov 2026, lane D M5): she gave up an offer,
+ *     not a booking, so she's told she declined it, as on the manage-my-booking page;
  *   - not_active: the booking was already cancelled, or no longer exists;
  *   - offer_expired: the 24-hour offer ran out;
  *   - invalid_or_expired: the link was used already, expired, or never existed;
@@ -36,6 +38,7 @@ export type ActionLinkOutcome =
   | "confirmed"
   | "cancelled"
   | "left_waitlist"
+  | "declined"
   | "booked"
   | "not_active"
   | "offer_expired"
@@ -50,7 +53,13 @@ const PASS_THROUGH = ["confirmed", "booked", "not_active", "offer_expired", "inv
 
 // The outcomes that changed a booking, after which the event's promotion status is re-checked
 // (S3-3, 24 Nov 2026). The others changed nothing, so there is nothing to check.
-const SYNC_OUTCOMES: ActionLinkOutcome[] = ["cancelled", "left_waitlist", "booked", "confirmed"]
+const SYNC_OUTCOMES: ActionLinkOutcome[] = [
+  "cancelled",
+  "left_waitlist",
+  "declined",
+  "booked",
+  "confirmed",
+]
 
 /**
  * Performs a link's action when its button is pressed (used with useActionState).
@@ -84,8 +93,16 @@ export async function runActionLink(locale: string, token: string): Promise<Acti
     // Turn the database's word into what the page shows.
     let outcome: ActionLinkOutcome
     if (data === "cancelled") {
-      // The same cancel leaves the waiting list when that's where she was.
-      outcome = view.bookingStatus === "waitlisted" ? "left_waitlist" : "cancelled"
+      // The same cancel leaves the waiting list when that's where she was, and declines an
+      // offer when she had one (lane D M5, 25 Nov 2026). The wording follows the status read
+      // just before the cancel; the tiny gap in between can only change these words, never
+      // what happened (a database change would be needed to close it, and it isn't worth one).
+      outcome =
+        view.bookingStatus === "waitlisted"
+          ? "left_waitlist"
+          : view.bookingStatus === "offered"
+            ? "declined"
+            : "cancelled"
     } else if (data === "not_found") {
       // cancel_booking()'s word for a booking that no longer exists.
       outcome = "not_active"
@@ -100,7 +117,7 @@ export async function runActionLink(locale: string, token: string): Promise<Acti
     // a cancellation receipt (W4-4), or a new confirmation (with a cancel link) after an
     // accepted offer, because she now holds a real booking with a reference.
     const bookingId = view.bookingId
-    if (outcome === "cancelled" || outcome === "left_waitlist") {
+    if (outcome === "cancelled" || outcome === "left_waitlist" || outcome === "declined") {
       after(() => sendBookingEmail(bookingId, "booking_cancelled"))
     } else if (outcome === "booked") {
       after(() => sendBookingEmail(bookingId, "booking_confirmed"))

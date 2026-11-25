@@ -19,7 +19,12 @@
  *     policies ("messages: staff read" / "messages: staff update") also guard them;
  *   - the email itself goes through sendBookingEmail / sendReminderEmail, which use the secret
  *     key for what staff can't touch directly (action tokens) and never throw.
+ *
+ * Since 25 Nov 2026 it also holds markCancellationSeen, the Seen button on the Recent
+ * cancellations list (S4-2).
  */
+// refresh() re-reads the page after an alert is marked seen (25 Nov 2026).
+import { refresh } from "next/cache"
 import { z } from "zod"
 
 import { requireStaff } from "@/lib/auth/guards"
@@ -184,5 +189,48 @@ export async function resendEmail(locale: string, messageId: string): Promise<Re
     const ours = err instanceof Error && err.message.startsWith("update failed: ")
     console.warn("resendEmail failed:", ours ? (err as Error).message : (err as Error)?.name)
     return { outcome: "server_error" }
+  }
+}
+
+/**
+ * Marks one "a booking was cancelled" alert as seen, so it leaves the Recent cancellations list
+ * and the badge (S4-2; the Seen button).
+ *
+ * Uses the staff member's own login: the RLS policy "notifications: staff update" allows it, so
+ * the secret key isn't needed. Only a cancellation alert can be marked this way (the filter on
+ * type), and the changed row is asked back to tell whether anything was marked.
+ *
+ * @param locale - bound by the page; used for the staff check's redirect
+ * @param notificationId - the alert to mark
+ * @returns ok: true when it was marked; false for a bad id, a missing alert or a failure.
+ *          Never throws (except requireStaff's redirect for non-staff).
+ */
+export async function markCancellationSeen(
+  locale: string,
+  notificationId: string,
+): Promise<{ ok: boolean }> {
+  // Staff only, before anything is read or written.
+  await requireStaff(safeLocale(locale))
+  if (!z.uuid().safeParse(notificationId).success) return { ok: false }
+
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", notificationId)
+      .eq("type", "cancellation")
+      .select("id")
+    if (error) {
+      console.warn("markCancellationSeen failed:", error.code)
+      return { ok: false }
+    }
+    if (!data || data.length === 0) return { ok: false }
+    // Re-read the page, so the alert disappears from the list and the badge.
+    refresh()
+    return { ok: true }
+  } catch (caught) {
+    console.warn("markCancellationSeen threw:", caught instanceof Error ? caught.name : "unknown")
+    return { ok: false }
   }
 }

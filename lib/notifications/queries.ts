@@ -226,3 +226,86 @@ export async function listFullSlots(): Promise<FullSlotAlert[]> {
 export async function countFullSlots(): Promise<number> {
   return (await listFullSlots()).length
 }
+
+/** One unseen "a booking was cancelled" alert, for the Recent cancellations section (S4-2). */
+export type RecentCancellation = {
+  /** The notification row's id (for the Seen button). */
+  id: string
+  eventId: string
+  eventTitle: string
+  /** The event's date, "YYYY-MM-DD". */
+  eventDate: string
+  /** The database's own wording: whether the freed place reopened or the time stays closed. */
+  body: string
+  /** When the cancellation happened (the row's created_at, ISO). */
+  createdAt: string
+  /** How many women are waiting on that event, so staff know if there's someone to offer to. */
+  waitingCount: number
+}
+
+/**
+ * The cancellations staff haven't marked as seen yet, for events that haven't happened, newest
+ * first (S4-2; design 2.2).
+ *
+ * The rows are the database's own "cancellation" notifications, which cancel_booking() writes
+ * whenever a held place is given up. They say only that a place was freed (not whose it was),
+ * which is all staff need here: the link goes to the event's waiting list. Read with the staff
+ * member's own login (RLS lets staff read notifications and bookings).
+ *
+ * @param today - today's date in Malaysia, "YYYY-MM-DD" (callers use todayInEventZone after io())
+ * @returns the alerts with their waiting counts
+ * @throws Error("listRecentCancellations failed: <code>") when a read fails
+ */
+export async function listRecentCancellations(today: string): Promise<RecentCancellation[]> {
+  const supabase = await createClient()
+
+  // Step 1: unseen cancellation alerts of events dated today or later. "!inner" on the event
+  // join makes the event-date filter drop the alert itself (not just its event).
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id, body, created_at, event:events!inner(id, title, event_date)")
+    .eq("type", "cancellation")
+    .is("read_at", null)
+    .gte("event.event_date", today)
+    .order("created_at", { ascending: false })
+  if (error) throw new Error(`listRecentCancellations failed: ${error.code}`)
+  const rows = data ?? []
+  if (rows.length === 0) return []
+
+  // Step 2: how many are waiting on each of those events. Only event_id is read (one row per
+  // waiting woman), and counted here; a list of waiting women this long would be far past the
+  // API's 1000-row limit only for events far bigger than any planned.
+  const eventIds = [...new Set(rows.map((row) => row.event.id))]
+  const { data: waiting, error: waitingError } = await supabase
+    .from("bookings")
+    .select("event_id")
+    .in("event_id", eventIds)
+    .eq("status", "waitlisted")
+  if (waitingError) throw new Error(`listRecentCancellations failed: ${waitingError.code}`)
+  const waitingByEvent = new Map<string, number>()
+  for (const row of waiting ?? []) {
+    waitingByEvent.set(row.event_id, (waitingByEvent.get(row.event_id) ?? 0) + 1)
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    eventId: row.event.id,
+    eventTitle: row.event.title,
+    eventDate: row.event.event_date,
+    body: row.body,
+    createdAt: row.created_at,
+    waitingCount: waitingByEvent.get(row.event.id) ?? 0,
+  }))
+}
+
+/**
+ * How many unseen cancellations there are, for the Notifications badge. It reuses the list, so
+ * the badge and the section always agree.
+ *
+ * @param today - as listRecentCancellations
+ * @returns the number of alerts
+ * @throws like listRecentCancellations
+ */
+export async function countRecentCancellations(today: string): Promise<number> {
+  return (await listRecentCancellations(today)).length
+}

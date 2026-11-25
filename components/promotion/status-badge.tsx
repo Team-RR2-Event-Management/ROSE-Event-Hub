@@ -32,8 +32,16 @@ export function PromotionStatusBadge({
   label: string
 }) {
   // data-status lets tests (and the e2e spec) find which status is shown without relying on text.
+  // The Full badge's text is a darker red than the destructive style's own (25 Nov 2026): that
+  // red on its pale red background measured 4:1, under the 4.5:1 WCAG AA minimum for small text
+  // (found by the axe check in tests/e2e/staff-waitlist-attendance.spec.ts). red-800 on the same
+  // background is well above it; red-200 does the same job in dark mode.
   return (
-    <Badge variant={variants[status]} data-status={status}>
+    <Badge
+      variant={variants[status]}
+      data-status={status}
+      className={status === "full" ? "text-red-800 dark:text-red-200" : undefined}
+    >
       {label}
     </Badge>
   )

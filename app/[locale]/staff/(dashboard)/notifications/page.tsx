@@ -10,14 +10,21 @@
  * while their event has no other time with places, each with an "Add a time" link (design
  * plans/2026-11-24-book-for-someone-design.md 5.5).
  *
+ * Since 25 Nov 2026 it also lists "Recent cancellations" (S4-2): cancellations staff haven't
+ * marked as seen, for events that haven't happened, each with how many are waiting and a link
+ * to that event's waiting list (or to the event itself when nobody is waiting; see
+ * components/notifications/cancellation-item.tsx), plus a Seen button.
+ *
  * Rules: requireStaff() runs before anything is read (inside the Suspense child, as on the
  * other staff pages), and the list is read with the staff member's own signed-in client.
  * No email addresses are shown: staff don't need them to resend.
  */
 import type { Locale } from "next-intl"
 import { getTranslations } from "next-intl/server"
+import { io } from "next/cache"
 import { Suspense } from "react"
 
+import { CancellationItem } from "@/components/notifications/cancellation-item"
 import { ResendButton } from "@/components/notifications/resend-button"
 import {
   Table,
@@ -30,8 +37,19 @@ import {
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { requireStaff } from "@/lib/auth/guards"
-import { EVENT_TIME_ZONE, formatEventDate, formatSlotRange } from "@/lib/events/time"
-import { listFailedEmails, listFullSlots, type FullSlotAlert } from "@/lib/notifications/queries"
+import {
+  EVENT_TIME_ZONE,
+  formatEventDate,
+  formatSlotRange,
+  todayInEventZone,
+} from "@/lib/events/time"
+import {
+  listFailedEmails,
+  listFullSlots,
+  listRecentCancellations,
+  type FullSlotAlert,
+  type RecentCancellation,
+} from "@/lib/notifications/queries"
 
 // The email kinds that have a translated name in StaffNotifications.templates.
 const KNOWN_TEMPLATES = [
@@ -58,6 +76,12 @@ export default async function NotificationsPage({
       <h2 className="text-lg font-semibold">{t("fullTitle")}</h2>
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <FullTimesTable locale={locale as Locale} />
+      </Suspense>
+      {/* Recent cancellations (25 Nov 2026, S4-2): a freed place someone on the waiting list
+          could take. Its own Suspense, like the other sections. */}
+      <h2 className="text-lg font-semibold">{t("cancelTitle")}</h2>
+      <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
+        <RecentCancellationsList locale={locale as Locale} />
       </Suspense>
       <h2 className="text-lg font-semibold">{t("failedTitle")}</h2>
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
@@ -194,5 +218,45 @@ async function FullTimesTable({ locale }: { locale: Locale }) {
         </TableBody>
       </Table>
     </div>
+  )
+}
+
+/**
+ * The "Recent cancellations" section (25 Nov 2026, S4-2; design 2.2): unseen cancellation
+ * alerts for events that haven't happened, newest first. Each says which event, when, the
+ * database's note (whether the place reopened), how many are waiting, a link to the event's
+ * waiting list and a Seen button.
+ *
+ * Checks the visitor is staff first (or redirects to login). A failed read shows its own
+ * message, so the other sections still load.
+ *
+ * @param locale - the page's language, for dates and links
+ */
+async function RecentCancellationsList({ locale }: { locale: Locale }) {
+  await requireStaff(locale)
+  const t = await getTranslations("StaffNotifications")
+  // io() first: today's date comes from the clock, so this must be per request.
+  await io()
+
+  let rows: RecentCancellation[]
+  try {
+    rows = await listRecentCancellations(todayInEventZone(new Date()))
+  } catch {
+    return (
+      <p role="alert" className="text-destructive">
+        {t("cancelLoadError")}
+      </p>
+    )
+  }
+  if (rows.length === 0) return <p className="text-muted-foreground">{t("cancelEmpty")}</p>
+
+  return (
+    <ul className="flex flex-col gap-2">
+      {/* One row per alert; the row and its link choice live in CancellationItem (moved out
+          for review minor A10 so they can be unit-tested). */}
+      {rows.map((row) => (
+        <CancellationItem key={row.id} locale={locale} row={row} />
+      ))}
+    </ul>
   )
 }

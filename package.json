@@ -15,7 +15,9 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types typescript --linked > lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --linked > lib/supabase/database.types.ts",
+    "seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.ts",
+    "seed:clear": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.ts --clear"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -30,7 +32,7 @@
     "qrcode": "1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-email": "6.11.6",
+    "react-email": "6.11.11",
     "recharts": "3.10.1",
     "resend": "6.35.0",
     "server-only": "0.0.1",
