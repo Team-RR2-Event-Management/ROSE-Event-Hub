@@ -87,6 +87,13 @@
     "close": "Close",
     "reopen": "Reopen",
     "delete": "Delete",
+    "closeFor": "Close {time}",
+    "reopenFor": "Reopen {time}",
+    "deleteFor": "Delete {time}",
+    "confirmDelete": "Delete {time}? This can't be undone.",
+    "confirmDeleteYes": "Yes, delete",
+    "keepSlot": "No, keep it",
+    "deleting": "Deleting…",
     "addSlot": "Add slot",
     "adding": "Adding…",
     "startTimeLabel": "Start time (Malaysia time)",
@@ -100,7 +107,76 @@
       "slot_has_bookings": "This slot has bookings, so it can't be deleted. Close it instead.",
       "no_slots": "Add at least one time slot before publishing.",
       "not_found": "That event or slot no longer exists.",
-      "server_error": "Something went wrong. Please try again."
+      "server_error": "Something went wrong. Please try again.",
+      "last_slot": "This is the event's only time, so it can't be deleted while the event is published. Close it instead.",
+      "event_not_editable": "This event is closed or finished, so it can't get new times."
+    },
+    "waitlist": {
+      "title": "Waiting list",
+      "intro": "In the order they joined. Offer a place when a time has room; she then has 24 hours to accept by email.",
+      "nameRemoved": "Name removed",
+      "byLeader": "Booked by a leader",
+      "wantedTime": "Asked for {time}",
+      "offerButton": "Offer a place",
+      "offerPickLabel": "Her time is full. Offer this time instead:",
+      "noFreePlace": "No time has a place free",
+      "offering": "Offering…",
+      "offersTitle": "Open offers",
+      "offerUntil": "accept by {when}",
+      "resultFor": "{name}: {message}",
+      "offerOutcomes": {
+        "offered": "Offer sent. She has 24 hours to accept.",
+        "not_waitlisted": "She's no longer on the waiting list.",
+        "slot_full": "That time has just filled. Choose another.",
+        "slot_closed": "That time is closed.",
+        "slot_started": "That time has already started.",
+        "slot_not_found": "That time no longer exists.",
+        "invalid_input": "Something was wrong with that request. Please reload the page.",
+        "server_error": "Something went wrong. Please try again."
+      }
+    },
+    "cancellations": {
+      "title": "Cancellations",
+      "nameRemoved": "Name removed",
+      "cancelledAt": "cancelled {when}",
+      "byLeader": "booked by a leader"
+    },
+    "attendance": {
+      "resultFor": "{name}: {message}",
+      "title": "Attendance",
+      "empty": "Nobody was booked for this time.",
+      "nameRemoved": "Name removed",
+      "markLabelFor": "Did {name} attend?",
+      "markAttended": "Attended",
+      "markNoShow": "Didn't attend",
+      "changeToAttended": "Change to Attended",
+      "changeToNoShow": "Change to Didn't attend",
+      "status": {
+        "attended": "Attended",
+        "no_show": "Didn't attend"
+      },
+      "outcomes": {
+        "not_started": "This time hasn't started yet.",
+        "not_allowed": "This booking can't be marked any more.",
+        "invalid_input": "Something was wrong with that request. Please reload the page.",
+        "server_error": "Something went wrong. Please try again."
+      }
+    },
+    "past": {
+      "viewsLabel": "Which events",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "empty": "No past events yet.",
+      "colTitle": "Event",
+      "colDate": "Date",
+      "col": {
+        "booked": "Booked",
+        "confirmed": "Confirmed",
+        "attended": "Attended",
+        "no_show": "Didn't attend",
+        "cancelled": "Cancelled",
+        "waitlisted": "Still waiting"
+      }
     }
   },
   "PublicEvents": {
@@ -224,7 +300,8 @@
       "not_active": "This booking is no longer active.",
       "offer_expired": "Sorry, this offer has expired.",
       "invalid_or_expired": "This link has expired or has already been used.",
-      "server_error": "Something went wrong. Please try again."
+      "server_error": "Something went wrong. Please try again.",
+      "declined": "You've declined the place. We've sent you an email."
     }
   },
   "StaffNotifications": {
@@ -268,7 +345,20 @@
       "no_recipient": "Can't resend: this booking no longer has an email address.",
       "already_resent": "This email has already been resent.",
       "server_error": "Something went wrong. Please try again."
-    }
+    },
+    "cancelledCount": "{count, plural, one {# unseen cancellation} other {# unseen cancellations}}",
+    "cancelTitle": "Recent cancellations",
+    "cancelEmpty": "No new cancellations.",
+    "cancelLoadError": "Couldn't load the cancellations. Please reload the page.",
+    "cancelledOn": "Cancelled {when}",
+    "waitingCount": "{count, plural, =0 {Nobody is waiting} one {# woman waiting} other {# women waiting}}",
+    "goToWaitlist": "Open the waiting list",
+    "goToEvent": "Open the event",
+    "seen": "Seen",
+    "seenFor": "Mark {event} as seen",
+    "seenFailed": "Couldn't mark it as seen. Please try again.",
+    "placeReopened": "The place is open for booking again.",
+    "placeStaysClosed": "The time stays closed."
   },
   "LeaderLogin": {
     "title": "Leader sign in",

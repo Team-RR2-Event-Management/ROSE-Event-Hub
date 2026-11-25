@@ -341,3 +341,16 @@ export function buildReminderEmail(i: {
 
   return { subject, html, text }
 }
+
+/**
+ * Logs a database step that failed, by its label and error code only (lane D deferred point
+ * M1, 25 Nov 2026). index.ts used to ignore the errors from two writes: claiming a reminder
+ * (setting its sent-at time) and logging the email in `messages`. Now a failure leaves a line
+ * in the function's logs. Never a name, an address or a token: only the code.
+ *
+ * @param label - which step, e.g. "claim update" or "messages insert"
+ * @param error - the supabase-js error, or null when the step worked
+ */
+export function logIfFailed(label: string, error: { code?: string } | null): void {
+  if (error) console.warn(`send-reminders: ${label} failed`, error.code)
+}

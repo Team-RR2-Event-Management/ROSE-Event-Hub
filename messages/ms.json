@@ -87,6 +87,13 @@
     "close": "Tutup",
     "reopen": "Buka semula",
     "delete": "Padam",
+    "closeFor": "Tutup {time}",
+    "reopenFor": "Buka semula {time}",
+    "deleteFor": "Padam {time}",
+    "confirmDelete": "Padam {time}? Tindakan ini tidak boleh dibatalkan.",
+    "confirmDeleteYes": "Ya, padam",
+    "keepSlot": "Tidak, kekalkan",
+    "deleting": "Memadam…",
     "addSlot": "Tambah slot",
     "adding": "Menambah…",
     "startTimeLabel": "Masa mula (waktu Malaysia)",
@@ -100,7 +107,76 @@
       "slot_has_bookings": "Slot ini ada tempahan, jadi ia tidak boleh dipadam. Tutup slot ini sebaliknya.",
       "no_slots": "Tambah sekurang-kurangnya satu slot masa sebelum menerbitkan.",
       "not_found": "Acara atau slot itu sudah tiada.",
-      "server_error": "Ada masalah. Sila cuba lagi."
+      "server_error": "Ada masalah. Sila cuba lagi.",
+      "last_slot": "Ini satu-satunya slot masa acara ini, jadi ia tidak boleh dipadam semasa acara diterbitkan. Tutup slot ini sebaliknya.",
+      "event_not_editable": "Acara ini sudah ditutup atau selesai, jadi slot masa baharu tidak boleh ditambah."
+    },
+    "waitlist": {
+      "title": "Senarai menunggu",
+      "intro": "Mengikut urutan mereka menyertai. Tawarkan tempat apabila sesuatu masa ada kekosongan; dia kemudian ada 24 jam untuk menerimanya melalui e-mel.",
+      "nameRemoved": "Nama telah dipadam",
+      "byLeader": "Ditempah oleh pemimpin",
+      "wantedTime": "Meminta {time}",
+      "offerButton": "Tawarkan tempat",
+      "offerPickLabel": "Masanya penuh. Tawarkan masa ini sebaliknya:",
+      "noFreePlace": "Tiada masa yang ada tempat kosong",
+      "offering": "Sedang menawarkan…",
+      "offersTitle": "Tawaran terbuka",
+      "offerUntil": "terima sebelum {when}",
+      "resultFor": "{name}: {message}",
+      "offerOutcomes": {
+        "offered": "Tawaran dihantar. Dia ada 24 jam untuk menerimanya.",
+        "not_waitlisted": "Dia tidak lagi dalam senarai menunggu.",
+        "slot_full": "Masa itu baru sahaja penuh. Pilih masa lain.",
+        "slot_closed": "Masa itu ditutup.",
+        "slot_started": "Masa itu sudah bermula.",
+        "slot_not_found": "Masa itu tidak lagi wujud.",
+        "invalid_input": "Ada masalah dengan permintaan itu. Sila muat semula halaman.",
+        "server_error": "Ada masalah. Sila cuba lagi."
+      }
+    },
+    "cancellations": {
+      "title": "Pembatalan",
+      "nameRemoved": "Nama telah dipadam",
+      "cancelledAt": "dibatalkan {when}",
+      "byLeader": "ditempah oleh pemimpin"
+    },
+    "attendance": {
+      "resultFor": "{name}: {message}",
+      "title": "Kehadiran",
+      "empty": "Tiada sesiapa ditempah untuk masa ini.",
+      "nameRemoved": "Nama telah dipadam",
+      "markLabelFor": "Adakah {name} hadir?",
+      "markAttended": "Hadir",
+      "markNoShow": "Tidak hadir",
+      "changeToAttended": "Tukar kepada Hadir",
+      "changeToNoShow": "Tukar kepada Tidak hadir",
+      "status": {
+        "attended": "Hadir",
+        "no_show": "Tidak hadir"
+      },
+      "outcomes": {
+        "not_started": "Masa ini belum bermula.",
+        "not_allowed": "Tempahan ini tidak boleh ditanda lagi.",
+        "invalid_input": "Ada masalah dengan permintaan itu. Sila muat semula halaman.",
+        "server_error": "Ada masalah. Sila cuba lagi."
+      }
+    },
+    "past": {
+      "viewsLabel": "Acara yang mana",
+      "upcoming": "Akan datang",
+      "past": "Lepas",
+      "empty": "Belum ada acara lepas.",
+      "colTitle": "Acara",
+      "colDate": "Tarikh",
+      "col": {
+        "booked": "Ditempah",
+        "confirmed": "Disahkan",
+        "attended": "Hadir",
+        "no_show": "Tidak hadir",
+        "cancelled": "Dibatalkan",
+        "waitlisted": "Masih menunggu"
+      }
     }
   },
   "PublicEvents": {
@@ -224,7 +300,8 @@
       "not_active": "Tempahan ini tidak lagi aktif.",
       "offer_expired": "Maaf, tawaran ini telah tamat tempoh.",
       "invalid_or_expired": "Pautan ini telah tamat tempoh atau telah digunakan.",
-      "server_error": "Sesuatu tidak kena. Sila cuba lagi."
+      "server_error": "Sesuatu tidak kena. Sila cuba lagi.",
+      "declined": "Anda telah menolak tempat itu. Kami telah menghantar e-mel kepada anda."
     }
   },
   "StaffNotifications": {
@@ -268,7 +345,20 @@
       "no_recipient": "Tidak dapat menghantar semula: tempahan ini tidak lagi mempunyai alamat e-mel.",
       "already_resent": "E-mel ini telah pun dihantar semula.",
       "server_error": "Sesuatu tidak kena. Sila cuba lagi."
-    }
+    },
+    "cancelledCount": "{count, plural, other {# pembatalan belum dilihat}}",
+    "cancelTitle": "Pembatalan terkini",
+    "cancelEmpty": "Tiada pembatalan baharu.",
+    "cancelLoadError": "Tidak dapat memuatkan pembatalan. Sila muat semula halaman.",
+    "cancelledOn": "Dibatalkan {when}",
+    "waitingCount": "{count, plural, =0 {Tiada sesiapa menunggu} other {# wanita menunggu}}",
+    "goToWaitlist": "Buka senarai menunggu",
+    "goToEvent": "Buka acara",
+    "seen": "Dilihat",
+    "seenFor": "Tandakan {event} sebagai dilihat",
+    "seenFailed": "Tidak dapat menandakannya sebagai dilihat. Sila cuba lagi.",
+    "placeReopened": "Tempat itu dibuka semula untuk tempahan.",
+    "placeStaysClosed": "Masa itu kekal ditutup."
   },
   "LeaderLogin": {
     "title": "Log masuk pemimpin",

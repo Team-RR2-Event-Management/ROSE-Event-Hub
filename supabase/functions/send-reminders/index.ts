@@ -28,6 +28,7 @@ import {
   collectDue,
   formatWhen,
   isAuthorised,
+  logIfFailed,
   missingSettings,
 } from "./reminders.ts"
 
@@ -137,12 +138,15 @@ Deno.serve(async (req) => {
     // If two runs overlap, only one gets a row back, so nobody is emailed twice. A send that
     // then fails is not retried automatically; it's logged "failed" and staff can resend it
     // from the Notifications tab.
-    const { data: claimed } = await db
+    const { data: claimed, error: claimError } = await db
       .from("bookings")
       .update({ [column]: now.toISOString() })
       .eq("id", b.id)
       .is(column, null)
       .select("id")
+    // A failed claim is logged (25 Nov 2026, lane D M1); the reminder is then skipped below,
+    // like one another run claimed, and the next run tries again.
+    logIfFailed("claim update", claimError)
     if (!claimed?.length) {
       skipped++
       continue
@@ -205,7 +209,7 @@ Deno.serve(async (req) => {
     }
 
     // Log the attempt, without the recipient's address (same rule as the app).
-    await db.from("messages").insert({
+    const { error: logError } = await db.from("messages").insert({
       booking_id: b.id,
       channel: "email",
       template: `reminder_${kind}`,
@@ -214,6 +218,9 @@ Deno.serve(async (req) => {
       status,
       sent_at: status === "sent" ? now.toISOString() : null,
     })
+    // A failed log row is logged (25 Nov 2026, lane D M1): the email itself was already sent
+    // or failed, so only the record is missing.
+    logIfFailed("messages insert", logError)
     if (status === "sent") sent++
     else failed++
   }
