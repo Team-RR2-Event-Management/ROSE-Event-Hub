@@ -4,7 +4,7 @@
 // so the team can move around without typing addresses).
 //
 // The rule (agreed with Siraj, 24 Nov):
-// - everyone sees Home, Staff sign in and Leader sign in;
+// - everyone sees Home, Manage my booking (added 25 Nov, W4-1), Staff sign in and Leader sign in;
 // - signed-in staff also see the staff pages;
 // - signed-in leaders also see their own page.
 // Showing a link is only a convenience, never the security: every staff and leader page still
@@ -29,6 +29,8 @@ export type SiteMenuKey =
   | "myEvents"
   | "mySignups"
   | "myStats"
+  // W4-1 (25 Nov): "Manage my booking", where a woman finds and cancels her booking.
+  | "manageBooking"
 
 /** One group of links, with an optional heading key (SiteMenu.staffHeading / leaderHeading). */
 export type SiteMenuSection = {
@@ -47,7 +49,15 @@ export type SiteMenuSection = {
  */
 export function siteMenuSections(role: SiteRole): SiteMenuSection[] {
   return [
-    { heading: null, items: [{ key: "home", href: "/" }] },
+    // Open to everyone: Home, and (W4-1, 25 Nov) "Manage my booking", which needs no login
+    // (her booking reference and email are what let her in).
+    {
+      heading: null,
+      items: [
+        { key: "home", href: "/" },
+        { key: "manageBooking", href: "/manage" },
+      ],
+    },
     {
       heading: "staffHeading",
       items: [

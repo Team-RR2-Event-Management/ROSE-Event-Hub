@@ -466,6 +466,18 @@ export type Database = {
           status: string
         }[]
       }
+      lookup_booking_limited: {
+        Args: { p_email: string; p_reference: string }
+        Returns: {
+          booking_id: string
+          ends_at: string
+          event_title: string
+          first_name: string
+          location: string
+          starts_at: string
+          status: string
+        }[]
+      }
       offer_waitlist_place: {
         Args: { p_booking_id: string; p_slot_id?: string }
         Returns: string

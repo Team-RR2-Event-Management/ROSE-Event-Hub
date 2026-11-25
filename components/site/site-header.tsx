@@ -35,6 +35,8 @@ async function menuLabels(): Promise<SiteMenuLabels> {
     myEvents: t("myEvents"),
     mySignups: t("mySignups"),
     myStats: t("myStats"),
+    // W4-1 (25 Nov): the public "Manage my booking" link.
+    manageBooking: t("manageBooking"),
   }
 }
 
