@@ -554,7 +554,8 @@
     "leaderSignIn": "Leader sign in",
     "myEvents": "My events",
     "mySignups": "My signups",
-    "myStats": "My stats"
+    "myStats": "My stats",
+    "manageBooking": "Manage my booking"
   },
   "Promotion": {
     "heading": "Promotion",
@@ -601,5 +602,59 @@
     },
     "eventColumn": "Event",
     "backHome": "Back to my events"
+  },
+  "ManageBooking": {
+    "title": "Manage my booking",
+    "intro": "Enter your booking reference and the email you booked with to see or cancel your booking.",
+    "hint": "You'll find your reference in your confirmation email.",
+    "referenceLabel": "Booking reference",
+    "emailLabel": "Email",
+    "findButton": "Find my booking",
+    "finding": "Finding…",
+    "loading": "Loading…",
+    "yourBooking": "Your booking",
+    "nameLabel": "Name",
+    "whenLabel": "When",
+    "whereLabel": "Where",
+    "referenceShown": "Reference",
+    "statusLabel": "Status",
+    "status": {
+      "booked": "Booked",
+      "confirmed": "Booked (you've told us you're coming)",
+      "waitlisted": "On the waiting list",
+      "offered": "Offered a place",
+      "cancelled": "Cancelled",
+      "expired": "Offer lapsed",
+      "attended": "Attended",
+      "no_show": "Didn't attend"
+    },
+    "waitlistNumber": "Your waiting-list number is {position}. Staff offer places as they free up.",
+    "offerUntil": "Use the Accept button in your email before {when} to take the place.",
+    "started": "This time has already started, so it can't be cancelled here.",
+    "cancelButton": "Cancel my booking",
+    "leaveButton": "Leave the waiting list",
+    "declineButton": "Decline the offer",
+    "confirmCancel": "Are you sure you want to cancel this booking? Your place will go to someone else.",
+    "confirmLeave": "Are you sure you want to leave the waiting list?",
+    "confirmDecline": "Are you sure you want to decline this place?",
+    "yes": "Yes",
+    "keep": "No, keep it",
+    "working": "Working…",
+    "outcomes": {
+      "cancelled": "Your booking is cancelled. We've sent you an email.",
+      "left_waitlist": "You've left the waiting list. We've sent you an email.",
+      "declined": "You've declined the place. We've sent you an email.",
+      "not_active": "This booking was already cancelled or is no longer active.",
+      "slot_started": "This time has already started, so it can't be cancelled here."
+    },
+    "errors": {
+      "invalid_input": "Please enter your booking reference and email.",
+      "not_found": "We couldn't find a booking with those details.",
+      "too_many_attempts": "Too many tries. Please wait 15 minutes and try again.",
+      "bot_check": "Sorry, we couldn't accept that. Please wait a few seconds and try again.",
+      "server_error": "Something went wrong. Please try again."
+    },
+    "another": "Look up another booking",
+    "confirmationLink": "Need to cancel? Manage my booking"
   }
 }

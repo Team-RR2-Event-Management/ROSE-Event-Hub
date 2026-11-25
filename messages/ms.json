@@ -554,7 +554,8 @@
     "leaderSignIn": "Log masuk pemimpin",
     "myEvents": "Acara saya",
     "mySignups": "Pendaftaran saya",
-    "myStats": "Statistik saya"
+    "myStats": "Statistik saya",
+    "manageBooking": "Urus tempahan saya"
   },
   "Promotion": {
     "heading": "Promosi",
@@ -601,5 +602,59 @@
     },
     "eventColumn": "Acara",
     "backHome": "Kembali ke acara saya"
+  },
+  "ManageBooking": {
+    "title": "Urus tempahan saya",
+    "intro": "Masukkan rujukan tempahan dan e-mel yang anda gunakan untuk melihat atau membatalkan tempahan anda.",
+    "hint": "Rujukan anda ada dalam e-mel pengesahan anda.",
+    "referenceLabel": "Rujukan tempahan",
+    "emailLabel": "E-mel",
+    "findButton": "Cari tempahan saya",
+    "finding": "Mencari…",
+    "loading": "Memuatkan…",
+    "yourBooking": "Tempahan anda",
+    "nameLabel": "Nama",
+    "whenLabel": "Bila",
+    "whereLabel": "Di mana",
+    "referenceShown": "Rujukan",
+    "statusLabel": "Status",
+    "status": {
+      "booked": "Ditempah",
+      "confirmed": "Ditempah (anda telah memberitahu kami anda akan datang)",
+      "waitlisted": "Dalam senarai menunggu",
+      "offered": "Ditawarkan tempat",
+      "cancelled": "Dibatalkan",
+      "expired": "Tawaran tamat tempoh",
+      "attended": "Hadir",
+      "no_show": "Tidak hadir"
+    },
+    "waitlistNumber": "Nombor senarai menunggu anda ialah {position}. Kakitangan akan menawarkan tempat apabila ada kekosongan.",
+    "offerUntil": "Gunakan butang Terima dalam e-mel anda sebelum {when} untuk mengambil tempat itu.",
+    "started": "Masa ini sudah bermula, jadi ia tidak boleh dibatalkan di sini.",
+    "cancelButton": "Batalkan tempahan saya",
+    "leaveButton": "Keluar dari senarai menunggu",
+    "declineButton": "Tolak tawaran",
+    "confirmCancel": "Adakah anda pasti mahu membatalkan tempahan ini? Tempat anda akan diberikan kepada orang lain.",
+    "confirmLeave": "Adakah anda pasti mahu keluar dari senarai menunggu?",
+    "confirmDecline": "Adakah anda pasti mahu menolak tempat ini?",
+    "yes": "Ya",
+    "keep": "Tidak, kekalkan",
+    "working": "Sedang diproses…",
+    "outcomes": {
+      "cancelled": "Tempahan anda telah dibatalkan. Kami telah menghantar e-mel kepada anda.",
+      "left_waitlist": "Anda telah keluar dari senarai menunggu. Kami telah menghantar e-mel kepada anda.",
+      "declined": "Anda telah menolak tempat itu. Kami telah menghantar e-mel kepada anda.",
+      "not_active": "Tempahan ini telah dibatalkan atau tidak lagi aktif.",
+      "slot_started": "Masa ini sudah bermula, jadi ia tidak boleh dibatalkan di sini."
+    },
+    "errors": {
+      "invalid_input": "Sila masukkan rujukan tempahan dan e-mel anda.",
+      "not_found": "Kami tidak dapat mencari tempahan dengan butiran tersebut.",
+      "too_many_attempts": "Terlalu banyak percubaan. Sila tunggu 15 minit dan cuba lagi.",
+      "bot_check": "Maaf, kami tidak dapat menerima borang itu. Sila tunggu beberapa saat dan cuba lagi.",
+      "server_error": "Ada masalah. Sila cuba lagi."
+    },
+    "another": "Cari tempahan lain",
+    "confirmationLink": "Perlu membatalkan? Urus tempahan saya"
   }
 }
