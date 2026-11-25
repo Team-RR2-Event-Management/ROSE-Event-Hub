@@ -50,6 +50,9 @@ vi.mock("@/lib/leaders/signups", () => ({
   hasActiveSignupNamed: (...args: unknown[]) => hasActiveSignupNamed(...args),
 }))
 vi.mock("@/lib/email/booking-emails", () => ({ sendBookingEmail }))
+// The promotion status sync (S3-3, 24 Nov 2026) is recorded, not run.
+const syncPromotionStatus = vi.fn(async () => undefined)
+vi.mock("@/lib/promotion/sync", () => ({ syncPromotionStatus }))
 
 const { bookForSomeone } = await import("@/lib/leaders/book-for-someone")
 
@@ -86,6 +89,7 @@ beforeEach(() => {
   rpc.mockReset().mockResolvedValue(booked("booked"))
   refresh.mockReset()
   sendBookingEmail.mockClear()
+  syncPromotionStatus.mockClear()
   requireLeader.mockReset().mockResolvedValue({ userId: LEADER, email: "l@x.co", displayName: "L" })
   hasActiveSignupNamed.mockReset().mockResolvedValue(false)
 })
@@ -268,5 +272,25 @@ describe("bookForSomeone", () => {
     const state = await bookForSomeone("en", initialLeaderBookingFormState, form())
     expect(state.error).toBe("slot_not_found")
     expect(rpc).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * The promotion status sync after a leader's booking (S3-3, 24 Nov 2026; design 5.4).
+ * Faked: syncPromotionStatus (recorded) and after() (runs at once).
+ */
+describe("bookForSomeone promotion sync", () => {
+  // A leader's booking can take the last place, so the time's event (read from the database,
+  // not the form) is re-checked after a successful booking.
+  it("PROMO-WIRE-02 syncs the time's event after a successful booking only", async () => {
+    await bookForSomeone("en", initialLeaderBookingFormState, form())
+    expect(syncPromotionStatus).toHaveBeenCalledWith(EVENT)
+
+    // A refused booking changed no places, so it doesn't sync.
+    syncPromotionStatus.mockClear()
+    rpc.mockResolvedValue({ data: null, error: { message: "slot_full" } })
+    await bookForSomeone("en", initialLeaderBookingFormState, form())
+    await bookForSomeone("en", initialLeaderBookingFormState, form({ over18: undefined }))
+    expect(syncPromotionStatus).not.toHaveBeenCalled()
   })
 })

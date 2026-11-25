@@ -17,6 +17,7 @@
 import { after } from "next/server"
 
 import { sendBookingEmail } from "@/lib/email/booking-emails"
+import { syncPromotionStatusForBooking } from "@/lib/promotion/sync"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { hashActionToken, toBytea } from "@/supabase/functions/_shared/action-token"
 
@@ -46,6 +47,10 @@ export type ActionLinkState = { outcome: ActionLinkOutcome | null }
 
 // use_action_token()'s plain results that are shown as they are.
 const PASS_THROUGH = ["confirmed", "booked", "not_active", "offer_expired", "invalid_or_expired"]
+
+// The outcomes that changed a booking, after which the event's promotion status is re-checked
+// (S3-3, 24 Nov 2026). The others changed nothing, so there is nothing to check.
+const SYNC_OUTCOMES: ActionLinkOutcome[] = ["cancelled", "left_waitlist", "booked", "confirmed"]
 
 /**
  * Performs a link's action when its button is pressed (used with useActionState).
@@ -99,6 +104,14 @@ export async function runActionLink(locale: string, token: string): Promise<Acti
       after(() => sendBookingEmail(bookingId, "booking_cancelled"))
     } else if (outcome === "booked") {
       after(() => sendBookingEmail(bookingId, "booking_confirmed"))
+    }
+
+    // Promotion status sync (S3-3, 24 Nov 2026; design 5.4): a cancel frees a place, which can
+    // take an event out of Full, so each outcome that changed the booking asks the database
+    // whether the status leaders see changed, and emails them if so. After the response, like
+    // the emails, and it never throws.
+    if (SYNC_OUTCOMES.includes(outcome)) {
+      after(() => syncPromotionStatusForBooking(bookingId))
     }
 
     return { outcome }

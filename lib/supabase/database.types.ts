@@ -210,6 +210,7 @@ export type Database = {
           event_date: string
           id: string
           location: string
+          notified_status: string | null
           postcode: string | null
           promotion_status: string
           purged_at: string | null
@@ -227,6 +228,7 @@ export type Database = {
           event_date: string
           id?: string
           location: string
+          notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
           purged_at?: string | null
@@ -244,6 +246,7 @@ export type Database = {
           event_date?: string
           id?: string
           location?: string
+          notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
           purged_at?: string | null
@@ -268,8 +271,10 @@ export type Database = {
           booking_id: string | null
           channel: string
           created_at: string
+          event_id: string | null
           id: string
           locale: string
+          profile_id: string | null
           provider_message_id: string | null
           sent_at: string | null
           status: string
@@ -279,8 +284,10 @@ export type Database = {
           booking_id?: string | null
           channel?: string
           created_at?: string
+          event_id?: string | null
           id?: string
           locale?: string
+          profile_id?: string | null
           provider_message_id?: string | null
           sent_at?: string | null
           status?: string
@@ -290,8 +297,10 @@ export type Database = {
           booking_id?: string | null
           channel?: string
           created_at?: string
+          event_id?: string | null
           id?: string
           locale?: string
+          profile_id?: string | null
           provider_message_id?: string | null
           sent_at?: string | null
           status?: string
@@ -303,6 +312,20 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -448,6 +471,13 @@ export type Database = {
         Returns: string
       }
       purge_old_bookings: { Args: never; Returns: number }
+      sync_promotion_status: {
+        Args: { p_event_id: string }
+        Returns: {
+          current_status: string
+          previous_status: string | null
+        }[]
+      }
       use_action_token: { Args: { p_token_hash: string }; Returns: string }
     }
     Enums: {

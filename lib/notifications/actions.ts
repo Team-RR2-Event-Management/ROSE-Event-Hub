@@ -52,11 +52,22 @@ export type ResendOutcome =
 export type ResendState = { outcome: ResendOutcome | null }
 
 /**
+ * The emails staff can resend: the booking emails and the reminders. The leader status emails
+ * (promotion_keep, promotion_hold, promotion_full; 24 Nov 2026, S3-3) are left out on purpose:
+ * they have no booking, never appear in the failed list (it inner-joins bookings), and a stale
+ * status email would mislead (design 5.7). knownTemplate() returns null for them.
+ */
+type ResendableTemplate = Exclude<
+  MessageTemplate,
+  "promotion_keep" | "promotion_hold" | "promotion_full"
+>
+
+/**
  * Which booking statuses each email still fits. Resending outside these would mislead her:
  * "You're booked" after she cancelled, "See you soon" for a cancelled place, and so on.
  * (The offer email has its own, stricter check below: the offer must still be open.)
  */
-const FITTING_STATUSES: Record<MessageTemplate, readonly string[]> = {
+const FITTING_STATUSES: Record<ResendableTemplate, readonly string[]> = {
   booking_confirmed: ["booked", "confirmed"],
   reminder_3d: ["booked", "confirmed"],
   reminder_1d: ["booked", "confirmed"],
@@ -74,9 +85,9 @@ const OUTCOME_FOR: Record<SendOutcome, ResendOutcome> = {
   error: "server_error",
 }
 
-/** Narrows a stored template name to one this action knows, or null. */
-function knownTemplate(name: string): MessageTemplate | null {
-  return name in FITTING_STATUSES ? (name as MessageTemplate) : null
+/** Narrows a stored template name to one this action can resend, or null. */
+function knownTemplate(name: string): ResendableTemplate | null {
+  return name in FITTING_STATUSES ? (name as ResendableTemplate) : null
 }
 
 /**

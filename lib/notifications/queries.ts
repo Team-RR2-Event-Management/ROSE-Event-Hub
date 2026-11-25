@@ -14,6 +14,7 @@ import "server-only"
 
 import { io } from "next/cache"
 
+import { isFullAmong, type StatusSlot } from "@/lib/promotion/status"
 import { createClient } from "@/lib/supabase/server"
 
 /**
@@ -158,12 +159,21 @@ export type UpcomingSlotRow = {
  * @returns the alerts, soonest first
  */
 export function fullSlotAlerts(rows: UpcomingSlotRow[]): FullSlotAlert[] {
-  // Events that still have a time with places left: none of their full times are alerts.
-  const eventsWithSpace = new Set(
-    rows.filter((row) => row.is_open && !row.closed_by_staff).map((row) => row.event.id),
+  // Group the rows by event, in the shape the shared promotion rule takes.
+  const slotsByEvent = new Map<string, StatusSlot[]>()
+  for (const row of rows) {
+    const slots = slotsByEvent.get(row.event.id) ?? []
+    slots.push({ startsAt: row.starts_at, isOpen: row.is_open, closedByStaff: row.closed_by_staff })
+    slotsByEvent.set(row.event.id, slots)
+  }
+  // Events that are Full under the shared rule (lib/promotion/status.ts, 24 Nov 2026): the
+  // promotion status badge uses the same rule, so an alert shows exactly when the event is Full.
+  // The rows are already upcoming (the query filters on starts_at), so isFullAmong needs no clock.
+  const fullEvents = new Set(
+    [...slotsByEvent].filter(([, slots]) => isFullAmong(slots)).map(([eventId]) => eventId),
   )
   return rows
-    .filter((row) => !row.is_open && !row.closed_by_staff && !eventsWithSpace.has(row.event.id))
+    .filter((row) => !row.is_open && !row.closed_by_staff && fullEvents.has(row.event.id))
     .map((row) => ({
       slotId: row.id,
       eventId: row.event.id,

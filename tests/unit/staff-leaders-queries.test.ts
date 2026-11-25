@@ -95,6 +95,8 @@ describe("listLeaders", () => {
         createdAt: "2026-11-01",
         linkedEvents: 2,
         bookings: 3,
+        holding: 0,
+        waiting: 0,
       },
       {
         id: "b",
@@ -103,6 +105,8 @@ describe("listLeaders", () => {
         createdAt: "2026-11-02",
         linkedEvents: 0,
         bookings: 0,
+        holding: 0,
+        waiting: 0,
       },
     ])
     // Only leaders are listed, never staff accounts.
@@ -123,6 +127,51 @@ describe("listLeaders", () => {
     const [leader] = await listLeaders()
     expect(leader.bookings).toBe(1005)
     expect(log).toContainEqual({ table: "bookings", method: "range", args: [1000, 1999] })
+  })
+
+  // S5-1 (24 Nov 2026): next to the total, staff see how many of a leader's women are holding a
+  // place now (booked or confirmed) and how many are waiting (waitlisted or offered): the same
+  // groups as the leader's own page.
+  it("SSTATS-01 counts holding and waiting per leader from the booking statuses", async () => {
+    results.profiles = {
+      data: [{ id: "a", display_name: "A", email: null, created_at: "2026-11-01" }],
+      error: null,
+    }
+    results.bookings = {
+      data: [
+        { leader_id: "a", status: "booked" },
+        { leader_id: "a", status: "confirmed" },
+        { leader_id: "a", status: "offered" },
+        { leader_id: "a", status: "waitlisted" },
+        { leader_id: "a", status: "cancelled" },
+      ],
+      error: null,
+    }
+    const [leader] = await listLeaders()
+    expect(leader).toMatchObject({ bookings: 5, holding: 2, waiting: 2 })
+  })
+
+  // Review Focus 5 and privacy: the stats read only the leader id and the status, so purged
+  // bookings (name cleared) still count, and no woman's name or email is ever read.
+  it("SSTATS-02 reads only leader_id and status from bookings", async () => {
+    await listLeaders()
+    const select = log.find((entry) => entry.table === "bookings" && entry.method === "select")
+    expect(select?.args[0]).toBe("leader_id, status")
+  })
+
+  // The "Filter by event" select: only the booking counts are filtered to the event; the
+  // linked-events count stays the leader's total. A junk event id from the URL is ignored.
+  it("SSTATS-03 filters the booking counts to one event, and ignores a junk id", async () => {
+    const EVENT = "22222222-2222-4222-8222-222222222222"
+    await listLeaders(EVENT)
+    expect(log).toContainEqual({ table: "bookings", method: "eq", args: ["event_id", EVENT] })
+    expect(
+      log.some((entry) => entry.table === "event_leaders" && entry.args[0] === "event_id"),
+    ).toBe(false)
+
+    log.length = 0
+    await listLeaders("junk")
+    expect(log.some((entry) => entry.args[0] === "event_id")).toBe(false)
   })
 
   // A database failure must reach the page's error handling, not look like "no leaders".

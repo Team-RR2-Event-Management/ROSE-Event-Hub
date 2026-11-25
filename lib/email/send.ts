@@ -5,7 +5,9 @@
  *
  * Where it fits: lib/email/booking-emails.ts builds an email (recipient, subject, HTML and
  * text) and hands it to sendEmail(). Staff see the failed rows in the Notifications tab and can
- * resend them.
+ * resend them. lib/email/promotion-emails.ts (24 Nov 2026, S3-3) uses it for the leader
+ * "promotion status changed" emails, which have no booking: they are logged with booking_id
+ * null and with the event and the leader they were for.
  *
  * Rules this file keeps:
  *   - server only: RESEND_API_KEY must never reach the browser;
@@ -28,9 +30,27 @@ export type EmailTemplate =
 
 /**
  * Every value of messages.template: the app's emails plus the two reminders, which the
- * send-reminders Edge Function normally sends and staff can resend from the app.
+ * send-reminders Edge Function normally sends and staff can resend from the app, plus the three
+ * leader status emails (S3-3), one per status the leader is told about.
  */
-export type MessageTemplate = EmailTemplate | "reminder_3d" | "reminder_1d"
+export type MessageTemplate =
+  | EmailTemplate
+  | "reminder_3d"
+  | "reminder_1d"
+  | "promotion_keep"
+  | "promotion_hold"
+  | "promotion_full"
+
+/**
+ * Optional links on a log row, used only by leader status emails (migration 20261124000000).
+ * Booking emails leave them out, so their rows keep event_id and profile_id empty.
+ */
+export type MessageRefs = {
+  /** messages.event_id: the event the email was about. */
+  eventId?: string
+  /** messages.profile_id: the leader it was sent to. */
+  profileId?: string
+}
 
 /** What happened to one email: sent, refused or failed in transit, or not attempted (no key). */
 export type SendStatus = "sent" | "failed" | "skipped"
@@ -47,25 +67,31 @@ export function emailConfigured(): boolean {
  * Writes one row to `messages`, the log of every email the system tried to send.
  * A failure to log is reported in the server log but never thrown.
  *
- * @param bookingId - the booking the email was about
+ * @param bookingId - the booking the email was about, or null for an email that isn't about a
+ *                    booking (a leader status email)
  * @param template - which email it was
  * @param locale - the language it was written in
  * @param status - sent, failed or skipped
  * @param providerMessageId - Resend's id for the email (only when sent), to find it in Resend's
  *                            dashboard
+ * @param refs - the event and leader a status email was for (left out for booking emails)
  */
 export async function logMessage(
-  bookingId: string,
+  bookingId: string | null,
   template: MessageTemplate,
   locale: Locale,
   status: SendStatus,
   providerMessageId: string | null,
+  refs: MessageRefs = {},
 ): Promise<void> {
   try {
     const { error } = await createAdminClient()
       .from("messages")
       .insert({
         booking_id: bookingId,
+        // Null for booking emails; filled in for leader status emails (see MessageRefs).
+        event_id: refs.eventId ?? null,
+        profile_id: refs.profileId ?? null,
         channel: "email",
         template,
         locale,
@@ -84,7 +110,10 @@ export async function logMessage(
 /**
  * Sends one email and logs the outcome.
  *
- * @param input.bookingId - the booking it's about (for the log row)
+ * @param input.bookingId - the booking it's about (for the log row), or null for a leader
+ *                          status email
+ * @param input.eventId - for a leader status email: the event it's about (for the log row)
+ * @param input.profileId - for a leader status email: the leader it goes to (for the log row)
  * @param input.template - which email it is (for the log row)
  * @param input.locale - its language (for the log row)
  * @param input.to - the recipient, from chooseRecipient()
@@ -95,7 +124,9 @@ export async function logMessage(
  *          failed, "skipped" when RESEND_API_KEY isn't set. Never throws.
  */
 export async function sendEmail(input: {
-  bookingId: string
+  bookingId: string | null
+  eventId?: string
+  profileId?: string
   template: MessageTemplate
   locale: Locale
   to: string
@@ -104,10 +135,12 @@ export async function sendEmail(input: {
   text: string
 }): Promise<SendStatus> {
   const { bookingId, template, locale } = input
+  // The event and leader links for the log row (both undefined for booking emails).
+  const refs: MessageRefs = { eventId: input.eventId, profileId: input.profileId }
 
   // No API key (e.g. CI or a fresh checkout): don't try, but leave a trace of why nothing came.
   if (!emailConfigured()) {
-    await logMessage(bookingId, template, locale, "skipped", null)
+    await logMessage(bookingId, template, locale, "skipped", null, refs)
     return "skipped"
   }
 
@@ -138,6 +171,6 @@ export async function sendEmail(input: {
     console.warn("sendEmail failed:", err instanceof Error ? err.name : "unknown")
   }
 
-  await logMessage(bookingId, template, locale, status, providerMessageId)
+  await logMessage(bookingId, template, locale, status, providerMessageId, refs)
   return status
 }

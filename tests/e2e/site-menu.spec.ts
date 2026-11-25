@@ -8,7 +8,10 @@ test.describe("site menu, any database", () => {
   // A visitor can open the Menu and sees Home and both sign-in pages, but no staff or leader
   // pages (those appear only for signed-in staff or leaders).
   test("SITE-E2E-01 a visitor sees only the public links", async ({ page }) => {
-    await page.goto("/en")
+    // Wait for the page's scripts before opening the Menu (25 Nov 2026). It is a client
+    // component, so a click that lands before its scripts have loaded does nothing; under a full
+    // test run that happened once (SITE-E2E-02 timed out).
+    await page.goto("/en", { waitUntil: "networkidle" })
     await page.getByRole("button", { name: "Menu" }).click()
     await expect(page.getByRole("menuitem", { name: "Staff sign in" })).toBeVisible()
     await expect(page.getByRole("menuitem", { name: "Leader sign in" })).toBeVisible()
@@ -21,7 +24,10 @@ test.describe("site menu, any database", () => {
 
   // Choosing a link goes there, keeping the visitor's language.
   test("SITE-E2E-02 a menu link goes to the page in the same language", async ({ page }) => {
-    await page.goto("/ms")
+    // Wait for the page's scripts before opening the Menu (25 Nov 2026). It is a client
+    // component, so a click that lands before its scripts have loaded does nothing; under a full
+    // test run that happened once (SITE-E2E-02 timed out).
+    await page.goto("/ms", { waitUntil: "networkidle" })
     await page.getByRole("button", { name: "Menu" }).click()
     await page.getByRole("menuitem", { name: "Log masuk pemimpin" }).click()
     await expect(page).toHaveURL(/\/ms\/leader\/login$/)
