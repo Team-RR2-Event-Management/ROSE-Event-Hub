@@ -16,6 +16,9 @@ vi.mock("@/lib/action-links/queries", () => ({ getActionLink }))
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }))
 vi.mock("next/server", () => ({ after: (callback: () => unknown) => callback() }))
 vi.mock("@/lib/email/booking-emails", () => ({ sendBookingEmail }))
+// The promotion status sync (S3-3, 24 Nov 2026) is recorded, not run.
+const syncPromotionStatusForBooking = vi.fn(async () => undefined)
+vi.mock("@/lib/promotion/sync", () => ({ syncPromotionStatusForBooking }))
 
 const { runActionLink } = await import("@/lib/action-links/actions")
 
@@ -96,5 +99,46 @@ describe("runActionLink", () => {
     rpc.mockRejectedValue(new Error("network"))
     expect(await press()).toEqual({ outcome: "server_error" })
     expect(sendBookingEmail).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * The promotion status sync after a link press (S3-3, 24 Nov 2026; design 5.4). Cancelling or
+ * leaving the waiting list frees a place, and accepting an offer or confirming may change what
+ * counts, so each of those syncs the booking's event. Faked: syncPromotionStatusForBooking
+ * (recorded) and after() (runs at once).
+ */
+describe("runActionLink promotion sync", () => {
+  beforeEach(() => {
+    syncPromotionStatusForBooking.mockClear()
+  })
+
+  // Every outcome that changed a booking syncs, with the booking id from the link.
+  it("PROMO-WIRE-03 cancelled, left_waitlist, booked and confirmed each sync the booking's event", async () => {
+    const cases: [string, string, string][] = [
+      ["cancel", "booked", "cancelled"],
+      ["cancel", "waitlisted", "cancelled"],
+      ["accept_offer", "offered", "booked"],
+      ["confirm", "booked", "confirmed"],
+    ]
+    for (const [purpose, status, result] of cases) {
+      getActionLink.mockResolvedValue(view(purpose, status))
+      rpc.mockResolvedValue({ data: result, error: null })
+      await press()
+    }
+    expect(syncPromotionStatusForBooking).toHaveBeenCalledTimes(4)
+    expect(syncPromotionStatusForBooking).toHaveBeenCalledWith("b1")
+  })
+
+  // Nothing changed (an unusable link, a database error, or "not active"), so nothing syncs.
+  it("PROMO-WIRE-03 failed or unusable presses don't sync", async () => {
+    getActionLink.mockResolvedValue(null)
+    await press()
+    getActionLink.mockResolvedValue(view("cancel", "booked"))
+    rpc.mockResolvedValue({ data: null, error: { code: "08006" } })
+    await press()
+    rpc.mockResolvedValue({ data: "not_found", error: null })
+    await press()
+    expect(syncPromotionStatusForBooking).not.toHaveBeenCalled()
   })
 })

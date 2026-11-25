@@ -36,16 +36,21 @@ const { getMyShareEvent, listMyLinkedEvents } = await import("@/lib/leaders/lead
 const now = new Date("2026-12-01T00:00:00Z")
 const EVENT = "22222222-2222-4222-8222-222222222222"
 
-/** A future slot (UTC ISO), optionally closed by staff. */
+/**
+ * A future slot (UTC ISO), optionally closed by staff. is_open (24 Nov 2026) is true, as for a
+ * time with places left; PROMO-LDR-01 overrides it.
+ */
 const future = (hour: number, closed = false) => ({
   starts_at: `2026-12-05T0${hour}:00:00Z`,
   ends_at: `2026-12-05T0${hour + 1}:00:00Z`,
   closed_by_staff: closed,
+  is_open: true,
 })
 const past = {
   starts_at: "2026-11-30T01:00:00Z",
   ends_at: "2026-11-30T02:00:00Z",
   closed_by_staff: false,
+  is_open: true,
 }
 
 /** An event row as the join returns it. */
@@ -91,6 +96,8 @@ describe("listMyLinkedEvents", () => {
         status: "published",
         refCode: "aaa",
         bookable: true,
+        promotion: "keep",
+        waitlistEnabled: false,
       },
       {
         eventId: "e2",
@@ -100,6 +107,8 @@ describe("listMyLinkedEvents", () => {
         status: "draft",
         refCode: "bbb",
         bookable: false,
+        promotion: "keep",
+        waitlistEnabled: false,
       },
     ])
   })
@@ -114,6 +123,43 @@ describe("listMyLinkedEvents", () => {
   it("LDR-Q-03 throws when the database fails", async () => {
     listResult = { data: null, error: { code: "boom" } }
     await expect(listMyLinkedEvents("u1", now)).rejects.toThrow()
+  })
+
+  // S3-4, L4-1 (24 Nov 2026): each card shows the status leaders must follow. It's worked out
+  // with the shared rule from the stored toggle and the times' is_open, and the Full banner
+  // mentions the waiting list only when the event has one.
+  it("PROMO-LDR-01 gives each event its promotion status and waiting-list flag", async () => {
+    const open = { ...future(1), is_open: true }
+    const full = { ...future(1), is_open: false }
+    listResult = {
+      data: [
+        {
+          event_id: "e1",
+          ref_code: "aaa",
+          events: { ...eventRow("published", [open]), promotion_status: "hold" },
+        },
+        {
+          event_id: "e2",
+          ref_code: "bbb",
+          events: {
+            ...eventRow("published", [full]),
+            event_date: "2026-12-06",
+            promotion_status: "keep",
+            waitlist_enabled: true,
+          },
+        },
+      ],
+      error: null,
+    }
+    const events = await listMyLinkedEvents("u1", now)
+    expect(events.map((event) => [event.promotion, event.waitlistEnabled])).toEqual([
+      ["hold", false],
+      ["full", true],
+    ])
+    const select = String(log.find((entry) => entry.method === "select")?.args[0])
+    expect(select).toContain("promotion_status")
+    expect(select).toContain("waitlist_enabled")
+    expect(select).toContain("is_open")
   })
 
   // Only this leader's links are asked for.

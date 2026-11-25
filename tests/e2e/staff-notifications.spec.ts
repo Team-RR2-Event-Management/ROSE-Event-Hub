@@ -116,7 +116,13 @@ test.describe("notifications, real database", () => {
     await expect(page).toHaveURL(/\/en\/staff\/notifications$/)
     // The badge's screen-reader text, e.g. "1 failed email" or "3 failed emails".
     await expect(page.getByText(/\d+ failed emails?/)).toBeAttached()
-    const row = page.getByRole("row").filter({ hasText: `E2E notifications ${stamp}` })
+    // The seeded event's only place is booked, so since 24 Nov it is also listed under "Full
+    // times" on the same page. Only a failed-email row has a Resend button, so that picks the
+    // right row of the two.
+    const row = page
+      .getByRole("row")
+      .filter({ hasText: `E2E notifications ${stamp}` })
+      .filter({ has: page.getByRole("button", { name: "Resend" }) })
     await expect(row).toContainText("Booking confirmation")
     await expect(row).toContainText("Notify")
 

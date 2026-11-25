@@ -16,6 +16,7 @@ import "server-only"
 import { io } from "next/cache"
 import { z } from "zod"
 
+import { effectiveStatus, type EffectiveStatus } from "@/lib/promotion/status"
 import { createClient } from "@/lib/supabase/server"
 
 import { bookableSlots, slotSpan } from "./share"
@@ -27,6 +28,9 @@ import { bookableSlots, slotSpan } from "./share"
  * - refCode: the leader's personal code for this event (goes into their link)
  * - bookable: published with at least one slot not closed by staff and not started; decides
  *   between the share kit and "Not open for booking"
+ * - promotion (S3-4, L4-1, 24 Nov 2026): the status the leader must follow, from the shared rule
+ *   in lib/promotion/status.ts: "keep", "hold" or "full"
+ * - waitlistEnabled: whether the event keeps a waiting list (the Full banner mentions it)
  */
 export type MyLinkedEvent = {
   eventId: string
@@ -36,6 +40,8 @@ export type MyLinkedEvent = {
   status: string
   refCode: string
   bookable: boolean
+  promotion: EffectiveStatus
+  waitlistEnabled: boolean
 }
 
 /** Everything the QR code and flyer need for one of the leader's bookable events. */
@@ -51,8 +57,11 @@ export type ShareEvent = {
   span: { startsAt: string; endsAt: string }
 }
 
-/** The slot columns the bookable rule needs, joined through each event. */
-const slotColumns = "time_slots(starts_at, ends_at, closed_by_staff)"
+/**
+ * The slot columns the bookable rule needs, joined through each event. is_open is for the
+ * promotion status rule (24 Nov 2026): false once a time is full.
+ */
+const slotColumns = "time_slots(starts_at, ends_at, closed_by_staff, is_open)"
 
 /**
  * Lists the events this leader is linked to, soonest first, each with their code and whether
@@ -74,7 +83,10 @@ export async function listMyLinkedEvents(leaderId: string, now: Date): Promise<M
   // time_slots(...) inside it joins that event's slots, so one request returns everything.
   const { data, error } = await supabase
     .from("event_leaders")
-    .select(`event_id, ref_code, events(title, event_date, town, status, ${slotColumns})`)
+    .select(
+      `event_id, ref_code, events(title, event_date, town, status, promotion_status,
+       waitlist_enabled, ${slotColumns})`,
+    )
     .eq("leader_id", leaderId)
   if (error) throw new Error(`listMyLinkedEvents failed: ${error.code ?? "unknown"}`)
 
@@ -94,6 +106,18 @@ export async function listMyLinkedEvents(leaderId: string, now: Date): Promise<M
                 bookable:
                   row.events.status === "published" &&
                   bookableSlots(row.events.time_slots, now).length > 0,
+                // The status rule takes the stored toggle and each time's three facts.
+                promotion: effectiveStatus(
+                  row.events.promotion_status,
+                  row.events.time_slots.map((slot) => ({
+                    startsAt: slot.starts_at,
+                    isOpen: slot.is_open,
+                    closedByStaff: slot.closed_by_staff,
+                  })),
+                  now,
+                ),
+                // "=== true" so a missing value reads as "no waiting list".
+                waitlistEnabled: row.events.waitlist_enabled === true,
               },
             ]
           : [],

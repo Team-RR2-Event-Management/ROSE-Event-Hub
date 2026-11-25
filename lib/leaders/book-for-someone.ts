@@ -6,7 +6,8 @@
 // useActionState. It checks the input (lib/leaders/booking-schema.ts), reads which event the
 // chosen time belongs to, warns about a repeat first name (hasActiveSignupNamed in
 // lib/leaders/signups.ts), then books through the database
-// function book_slot(), and finally schedules the booking email (lib/email/booking-emails.ts).
+// function book_slot(), and finally schedules the booking email (lib/email/booking-emails.ts)
+// and the promotion status check (lib/promotion/sync.ts).
 //
 // Rules this file keeps:
 // - Server only ("use server"). book_slot() can only be called with the secret key
@@ -30,6 +31,7 @@ import { requireLeader } from "@/lib/auth/guards"
 import { toBookingError } from "@/lib/booking/errors"
 import { sendBookingEmail } from "@/lib/email/booking-emails"
 import { safeLocale } from "@/lib/i18n-locale"
+import { syncPromotionStatus } from "@/lib/promotion/sync"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 import {
@@ -171,6 +173,12 @@ export async function bookForSomeone(
     const bookingId = row.booking_id
     const waitlisted = row.status === "waitlisted"
     after(() => sendBookingEmail(bookingId, waitlisted ? "waitlist_joined" : "booking_confirmed"))
+    //    Then the promotion status check (S3-3, 24 Nov 2026): this booking may have taken the
+    //    event's last place. The event id is the time's own (step 5), not the form's.
+    //    syncPromotionStatus emails the event's leaders only if the status they see changed,
+    //    and never throws.
+    const eventId = slot.event_id
+    after(() => syncPromotionStatus(eventId))
 
     // 9. Ask the page to re-read places left. This booking may have taken the last place, and
     //    "Book someone else" reuses the page's time list: without this, a just-filled time

@@ -48,6 +48,8 @@
     "colTown": "Town",
     "colStatus": "Status",
     "colCapacity": "Limit",
+    "colFill": "Places taken",
+    "fillValue": "{taken} of {capacity} places",
     "status": {
       "draft": "Draft",
       "published": "Published",
@@ -183,6 +185,22 @@
       "subject": "Your booking is cancelled: {event}",
       "heading": "Your booking is cancelled",
       "body": "Your place at {event} has been cancelled. You can book again on our website if you change your mind."
+    },
+    "promotion": {
+      "intro": "There is an update for {event} on {date}.",
+      "button": "Open your leader page",
+      "keep": {
+        "title": "Keep promoting",
+        "body": "Please keep sharing this event with women in your community."
+      },
+      "hold": {
+        "title": "Promotion paused",
+        "body": "Please don't advertise this event for now. You can still book women you already know."
+      },
+      "full": {
+        "title": "Event full",
+        "body": "Every time is full. Please don't advertise this event."
+      }
     }
   },
   "ActionLink": {
@@ -287,6 +305,7 @@
     "notOpen": "Not open for booking",
     "bookForSomeone": "Book for someone",
     "mySignups": "My signups",
+    "myStats": "My stats",
     "columns": {
       "event": "Event",
       "date": "Date",
@@ -311,11 +330,20 @@
     "addButton": "Add leader",
     "adding": "Adding…",
     "noLeaders": "No leaders yet. Add one above.",
+    "statsTitle": "Sign-ups per leader",
+    "statsTitleEvent": "Sign-ups per leader: {event}",
+    "filterLabel": "Filter by event",
+    "allEvents": "All events",
+    "filterButton": "Show",
+    "seriesSignups": "Sign-ups",
+    "leaderColumn": "Leader",
     "columns": {
       "name": "Name",
       "email": "Email",
       "linkedEvents": "Linked events",
-      "bookings": "Bookings"
+      "bookings": "Bookings",
+      "holding": "Holding a place",
+      "waiting": "Waiting"
     },
     "errors": {
       "invalid_input": "Enter a name (up to 80 characters) and a valid email.",
@@ -525,6 +553,53 @@
     "notifications": "Notifications",
     "leaderSignIn": "Leader sign in",
     "myEvents": "My events",
-    "mySignups": "My signups"
+    "mySignups": "My signups",
+    "myStats": "My stats"
+  },
+  "Promotion": {
+    "heading": "Promotion",
+    "toggleLabel": "Set the promotion status",
+    "status": {
+      "keep": "Keep promoting",
+      "hold": "Promotion paused",
+      "full": "Full"
+    },
+    "keepButton": "Keep promoting",
+    "holdButton": "Hold",
+    "fullNote": "Full: every time is full. Leaders are told not to advertise. Add a time to reopen.",
+    "addTime": "Add a time",
+    "placesTaken": "Places taken",
+    "fillValue": "{taken} of {capacity} places",
+    "banner": {
+      "keep": "Promotion: keep sharing.",
+      "hold": "Promotion paused: please don't advertise this event.",
+      "holdKnown": "You can still book women you already know.",
+      "full": "Full: every time is full. Please don't advertise.",
+      "fullWaitlist": "New women go on the waiting list."
+    }
+  },
+  "LeaderStats": {
+    "title": "My stats",
+    "intro": "Everyone credited to you: women you booked, and women who booked through your link or QR code.",
+    "loading": "Loading…",
+    "loadError": "Your stats couldn't be loaded. Please try again later.",
+    "empty": "No sign-ups yet. Share your link to get started.",
+    "totalsHeading": "Totals",
+    "totals": {
+      "booked": "Holding a place",
+      "waitlist": "Waiting (including open offers)",
+      "cancelled": "Cancelled or expired",
+      "attended": "Attended",
+      "noShow": "Didn't come"
+    },
+    "splitBooked": "Holding a place: {mine} you booked, {viaLink} through your link.",
+    "splitWaitlist": "Waiting: {mine} you booked, {viaLink} through your link.",
+    "chartTitle": "Sign-ups per event",
+    "series": {
+      "mine": "You booked",
+      "viaLink": "Via your link"
+    },
+    "eventColumn": "Event",
+    "backHome": "Back to my events"
   }
 }

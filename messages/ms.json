@@ -48,6 +48,8 @@
     "colTown": "Bandar",
     "colStatus": "Status",
     "colCapacity": "Had",
+    "colFill": "Tempat diambil",
+    "fillValue": "{taken} daripada {capacity} tempat",
     "status": {
       "draft": "Draf",
       "published": "Diterbitkan",
@@ -183,6 +185,22 @@
       "subject": "Tempahan anda telah dibatalkan: {event}",
       "heading": "Tempahan anda telah dibatalkan",
       "body": "Tempat anda di {event} telah dibatalkan. Anda boleh menempah semula di laman web kami jika anda berubah fikiran."
+    },
+    "promotion": {
+      "intro": "Ada makluman baharu untuk {event} pada {date}.",
+      "button": "Buka halaman pemimpin anda",
+      "keep": {
+        "title": "Teruskan promosi",
+        "body": "Sila terus kongsikan acara ini dengan wanita dalam komuniti anda."
+      },
+      "hold": {
+        "title": "Promosi dihentikan",
+        "body": "Sila jangan iklankan acara ini buat masa ini. Anda masih boleh menempah untuk wanita yang anda kenali."
+      },
+      "full": {
+        "title": "Acara penuh",
+        "body": "Semua masa sudah penuh. Sila jangan iklankan acara ini."
+      }
     }
   },
   "ActionLink": {
@@ -287,6 +305,7 @@
     "notOpen": "Tidak dibuka untuk tempahan",
     "bookForSomeone": "Tempah untuk seseorang",
     "mySignups": "Pendaftaran saya",
+    "myStats": "Statistik saya",
     "columns": {
       "event": "Acara",
       "date": "Tarikh",
@@ -311,11 +330,20 @@
     "addButton": "Tambah pemimpin",
     "adding": "Menambah…",
     "noLeaders": "Belum ada pemimpin. Tambah satu di atas.",
+    "statsTitle": "Pendaftaran mengikut pemimpin",
+    "statsTitleEvent": "Pendaftaran mengikut pemimpin: {event}",
+    "filterLabel": "Tapis mengikut acara",
+    "allEvents": "Semua acara",
+    "filterButton": "Tunjuk",
+    "seriesSignups": "Pendaftaran",
+    "leaderColumn": "Pemimpin",
     "columns": {
       "name": "Nama",
       "email": "E-mel",
       "linkedEvents": "Acara dipautkan",
-      "bookings": "Tempahan"
+      "bookings": "Tempahan",
+      "holding": "Ada tempat",
+      "waiting": "Menunggu"
     },
     "errors": {
       "invalid_input": "Masukkan nama (sehingga 80 aksara) dan e-mel yang sah.",
@@ -525,6 +553,53 @@
     "notifications": "Pemberitahuan",
     "leaderSignIn": "Log masuk pemimpin",
     "myEvents": "Acara saya",
-    "mySignups": "Pendaftaran saya"
+    "mySignups": "Pendaftaran saya",
+    "myStats": "Statistik saya"
+  },
+  "Promotion": {
+    "heading": "Promosi",
+    "toggleLabel": "Tetapkan status promosi",
+    "status": {
+      "keep": "Teruskan promosi",
+      "hold": "Promosi dihentikan",
+      "full": "Penuh"
+    },
+    "keepButton": "Teruskan promosi",
+    "holdButton": "Tahan",
+    "fullNote": "Penuh: semua masa sudah penuh. Pemimpin diminta tidak mengiklankan. Tambah masa untuk membuka semula.",
+    "addTime": "Tambah masa",
+    "placesTaken": "Tempat diambil",
+    "fillValue": "{taken} daripada {capacity} tempat",
+    "banner": {
+      "keep": "Promosi: teruskan berkongsi.",
+      "hold": "Promosi dihentikan: sila jangan iklankan acara ini.",
+      "holdKnown": "Anda masih boleh menempah untuk wanita yang anda kenali.",
+      "full": "Penuh: semua masa sudah penuh. Sila jangan iklankan.",
+      "fullWaitlist": "Wanita baharu akan dimasukkan ke senarai menunggu."
+    }
+  },
+  "LeaderStats": {
+    "title": "Statistik saya",
+    "intro": "Semua yang dikreditkan kepada anda: wanita yang anda tempah, dan wanita yang menempah melalui pautan atau kod QR anda.",
+    "loading": "Memuatkan…",
+    "loadError": "Statistik anda tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "empty": "Belum ada pendaftaran. Kongsikan pautan anda untuk bermula.",
+    "totalsHeading": "Jumlah",
+    "totals": {
+      "booked": "Ada tempat",
+      "waitlist": "Menunggu (termasuk tawaran terbuka)",
+      "cancelled": "Dibatalkan atau tamat tempoh",
+      "attended": "Hadir",
+      "noShow": "Tidak hadir"
+    },
+    "splitBooked": "Ada tempat: {mine} anda tempah, {viaLink} melalui pautan anda.",
+    "splitWaitlist": "Menunggu: {mine} anda tempah, {viaLink} melalui pautan anda.",
+    "chartTitle": "Pendaftaran mengikut acara",
+    "series": {
+      "mine": "Anda tempah",
+      "viaLink": "Melalui pautan anda"
+    },
+    "eventColumn": "Acara",
+    "backHome": "Kembali ke acara saya"
   }
 }
