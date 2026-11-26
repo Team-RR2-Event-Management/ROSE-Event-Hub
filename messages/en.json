@@ -929,5 +929,72 @@
   "Tables": {
     "moreDetails": "More details",
     "scrollHint": "Scroll for more"
+  },
+  "StaffDashboard": {
+    "sectionError": "This part of the page couldn't load. Refresh the page to try again.",
+    "shortcuts": {
+      "label": "Quick actions",
+      "create": "Create event",
+      "past": "Past events"
+    },
+    "today": {
+      "title": "Today",
+      "empty": "Nothing needs doing today.",
+      "fullTime": "{event}: every time is full",
+      "eventToday": "{event} is today",
+      "failedEmails": "{count, plural, one {# email} other {# emails}} didn't send",
+      "cancellations": "{count, plural, one {# new cancellation} other {# new cancellations}}",
+      "addTime": "Add a time",
+      "takeAttendance": "Take attendance",
+      "view": "View"
+    },
+    "running": {
+      "title": "Running events",
+      "empty": "No events are open for booking.",
+      "colEvent": "Event",
+      "colDate": "Date",
+      "colPlaces": "Places",
+      "colStatus": "Promotion",
+      "colLeaders": "Leaders",
+      "colAutoOffer": "Automatic offers",
+      "autoOn": "On",
+      "autoOff": "Off",
+      "noLeaders": "No leaders linked",
+      "placesValue": "{taken} / {capacity} places",
+      "emailLeader": "Email {name}"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "prev": "Previous month",
+      "next": "Next month",
+      "legend": "Key",
+      "open": "Open",
+      "attention": "Needs attention",
+      "full": "Full",
+      "draft": "Draft",
+      "cancelled": "Cancelled",
+      "eventsCount": "{count, plural, =0 {no events} one {# event} other {# events}}",
+      "dayLabel": "{date}, {events}",
+      "dayLabelStatus": "{date}, {events}, {status}",
+      "noEvents": "No events on this day.",
+      "selectedTitle": "Events on {date}",
+      "openFull": "Open full calendar",
+      "closeFull": "Hide full calendar",
+      "weekStrip": "Next 7 days"
+    },
+    "numbers": {
+      "title": "Numbers",
+      "bookingsTitle": "Bookings per week",
+      "bookingsCaption": "Bookings per week, last 8 weeks",
+      "weekCol": "Week starting",
+      "bookingsSeries": "Bookings",
+      "attendanceTitle": "Attendance",
+      "attendanceCaption": "Attendance at recent events",
+      "eventCol": "Event",
+      "attendedSeries": "Attended",
+      "noShowSeries": "Didn't attend",
+      "overall": "{percent}% of the people marked came",
+      "noData": "No numbers to show yet."
+    }
   }
 }

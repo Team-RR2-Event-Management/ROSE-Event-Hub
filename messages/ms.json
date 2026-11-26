@@ -929,5 +929,72 @@
   "Tables": {
     "moreDetails": "Butiran lanjut",
     "scrollHint": "Tatal untuk lihat lagi"
+  },
+  "StaffDashboard": {
+    "sectionError": "Bahagian halaman ini tidak dapat dimuatkan. Muat semula halaman untuk cuba lagi.",
+    "shortcuts": {
+      "label": "Tindakan pantas",
+      "create": "Cipta acara",
+      "past": "Acara lepas"
+    },
+    "today": {
+      "title": "Hari ini",
+      "empty": "Tiada apa yang perlu dibuat hari ini.",
+      "fullTime": "{event}: semua masa sudah penuh",
+      "eventToday": "{event} berlangsung hari ini",
+      "failedEmails": "{count} e-mel tidak dihantar",
+      "cancellations": "{count} pembatalan baharu",
+      "addTime": "Tambah masa",
+      "takeAttendance": "Ambil kehadiran",
+      "view": "Lihat"
+    },
+    "running": {
+      "title": "Acara yang sedang berjalan",
+      "empty": "Tiada acara dibuka untuk tempahan.",
+      "colEvent": "Acara",
+      "colDate": "Tarikh",
+      "colPlaces": "Tempat",
+      "colStatus": "Promosi",
+      "colLeaders": "Ketua",
+      "colAutoOffer": "Tawaran automatik",
+      "autoOn": "Hidup",
+      "autoOff": "Mati",
+      "noLeaders": "Tiada ketua dipautkan",
+      "placesValue": "{taken} / {capacity} tempat",
+      "emailLeader": "E-mel {name}"
+    },
+    "calendar": {
+      "title": "Kalendar",
+      "prev": "Bulan sebelumnya",
+      "next": "Bulan seterusnya",
+      "legend": "Petunjuk",
+      "open": "Dibuka",
+      "attention": "Perlu perhatian",
+      "full": "Penuh",
+      "draft": "Draf",
+      "cancelled": "Dibatalkan",
+      "eventsCount": "{count, plural, =0 {tiada acara} other {# acara}}",
+      "dayLabel": "{date}, {events}",
+      "dayLabelStatus": "{date}, {events}, {status}",
+      "noEvents": "Tiada acara pada hari ini.",
+      "selectedTitle": "Acara pada {date}",
+      "openFull": "Buka kalendar penuh",
+      "closeFull": "Sembunyikan kalendar penuh",
+      "weekStrip": "7 hari akan datang"
+    },
+    "numbers": {
+      "title": "Angka",
+      "bookingsTitle": "Tempahan setiap minggu",
+      "bookingsCaption": "Tempahan setiap minggu, 8 minggu lepas",
+      "weekCol": "Minggu bermula",
+      "bookingsSeries": "Tempahan",
+      "attendanceTitle": "Kehadiran",
+      "attendanceCaption": "Kehadiran di acara terkini",
+      "eventCol": "Acara",
+      "attendedSeries": "Hadir",
+      "noShowSeries": "Tidak hadir",
+      "overall": "{percent}% daripada orang yang ditanda telah hadir",
+      "noData": "Belum ada angka untuk ditunjukkan."
+    }
   }
 }
