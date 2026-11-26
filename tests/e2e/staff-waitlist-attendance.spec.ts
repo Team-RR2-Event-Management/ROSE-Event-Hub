@@ -199,7 +199,11 @@ test.describe("staff waiting list and attendance, real database", () => {
     await page.goto(`/en/staff/events/${eventId}`)
     const waiting = page.getByRole("region", { name: "Waiting list" })
     await waiting.getByRole("button", { name: "Offer a place" }).click()
-    await expect(waiting.getByRole("status")).toHaveText("Offer sent. She has 24 hours to accept.")
+    // The result names who was offered (review minors, 26 Nov 2026: the section's message
+    // isn't next to her row), so the expected text starts with her first name.
+    await expect(waiting.getByRole("status")).toHaveText(
+      "Tester: Offer sent. She has 24 hours to accept.",
+    )
     const { data } = await admin().from("bookings").select("status").eq("id", ids.b2).single()
     expect(data?.status).toBe("offered")
     await expect

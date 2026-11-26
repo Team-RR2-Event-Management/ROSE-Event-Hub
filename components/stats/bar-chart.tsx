@@ -51,7 +51,16 @@ export function StatsBarChart({
       {/* The drawing, hidden from screen readers (the table below carries the numbers).
           "responsive" makes Recharts follow the box's width; the box sets the height. */}
       <div aria-hidden="true" className="h-64 w-full">
-        <BarChart responsive data={data} style={{ width: "100%", height: "100%" }}>
+        {/* accessibilityLayer={false} (26 Nov 2026): Recharts' keyboard layer is on by default
+            and makes the drawing focusable (tabindex 0, role "application"). The drawing is
+            hidden from screen readers (aria-hidden above), so a keyboard user would tab into
+            something nothing announces; the table below is the accessible version. */}
+        <BarChart
+          responsive
+          accessibilityLayer={false}
+          data={data}
+          style={{ width: "100%", height: "100%" }}
+        >
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="label" tick={{ fontSize: 12 }} />
           {/* Whole numbers only: a count of women is never 2.5. */}

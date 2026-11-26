@@ -181,7 +181,8 @@ describe("Calendar past days and keyboard", () => {
     await renderCalendar({ "2026-10-14": [{ id: "p1", title: "Seremban", status: "none" }] })
     fireEvent.click(screen.getByRole("button", { name: en.StaffDashboard.calendar.prev }))
     const day = grid().getByRole("button", { name: /^Wednesday,? 14 October 2026, 1 event$/ })
-    expect(day.querySelector("[data-marker='past']")).not.toBeNull()
+    // The dot sits in the day's cell beside its button (DASH-CAL-12: only the number is inside).
+    expect(day.closest("td")?.querySelector("[data-marker='past']")).not.toBeNull()
     fireEvent.click(day)
     expect(screen.getByRole("link", { name: /Seremban/ }).getAttribute("href")).toBe(
       "/staff/events/p1",
@@ -209,6 +210,33 @@ describe("Calendar past days and keyboard", () => {
     // The month's name is said once: the grid is named by the visible title, with no second
     // caption repeating it.
     expect(screen.getByRole("grid").querySelector("caption")).toBeNull()
+  })
+})
+
+/** Found by the real-database e2e run (DASH-E2E-02, 26 Nov 2026). */
+describe("Calendar label in name", () => {
+  // WCAG 2.5.3 (label in name): a voice-control user says what they see ("click 6"), so each
+  // day button's visible text must appear in its spoken name. The button shows only the day
+  // number; the event count, status shape and weekday sit beside it, outside the button, so
+  // they no longer run into the number ("62", "Sun6").
+  it("DASH-CAL-12 each day button's visible text is its day number, inside its name", async () => {
+    await renderCalendar({
+      "2026-11-28": [
+        { id: "e1", title: "Klang", status: "full" },
+        { id: "e2", title: "Kajang", status: "open" },
+      ],
+    })
+    const buttons = [
+      ...grid().getAllByRole("button"),
+      ...within(
+        screen.getByRole("list", { name: en.StaffDashboard.calendar.weekStrip }),
+      ).getAllByRole("button"),
+    ]
+    for (const button of buttons) {
+      const text = button.textContent ?? ""
+      expect(text).toMatch(/^\d{1,2}$/)
+      expect(button.getAttribute("aria-label")).toContain(` ${text} `)
+    }
   })
 })
 

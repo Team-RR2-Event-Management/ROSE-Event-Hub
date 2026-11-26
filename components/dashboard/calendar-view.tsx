@@ -208,22 +208,36 @@ export function CalendarView({
           const info = labels.days[date]
           const day = new Date(`${date}T00:00:00Z`)
           return (
-            <li key={date}>
+            // relative: the anchor for the weekday and shape laid over the button below.
+            <li key={date} className="relative">
               <button
                 type="button"
                 aria-label={info?.label}
                 aria-pressed={selected === date}
                 onClick={() => setSelected(date)}
-                className={`flex w-full flex-col items-center gap-0.5 rounded-md py-1 text-xs ${dayClasses(info, date === today)} ${selected === date ? "font-bold underline" : ""}`}
+                className={`flex w-full flex-col items-center rounded-md pt-5 pb-5 text-sm ${dayClasses(info, date === today)} ${selected === date ? "font-bold underline" : ""}`}
               >
-                {/* The weekday (Mon = 0) and the day number; the button's aria-label says it in
-                    full, so these are hidden from screen readers. */}
-                <span aria-hidden="true">{labels.weekdays[(day.getUTCDay() + 6) % 7]}</span>
-                <span aria-hidden="true" className="text-sm">
-                  {day.getUTCDate()}
-                </span>
-                <StatusIcon status={info?.status ?? "none"} />
+                {/* Only the day number is inside the button (WCAG 2.5.3, label in name: a
+                    voice-control user says what they see, "click 6", and "6" is in the spoken
+                    name "Saturday, 6 December 2026, ..."). Before, the weekday ran into it
+                    ("Sat6"), which isn't in the name (found by the real-database e2e run). */}
+                {day.getUTCDate()}
               </button>
+              {/* The weekday (Mon = 0) above the number and the status shape below it, laid over
+                  the button. aria-hidden: the button's name says both in words.
+                  pointer-events-none: a tap on them goes through to the button. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-1 text-center text-xs"
+              >
+                {labels.weekdays[(day.getUTCDay() + 6) % 7]}
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center"
+              >
+                <StatusIcon status={info?.status ?? "none"} />
+              </span>
             </li>
           )
         })}
@@ -298,7 +312,8 @@ export function CalendarView({
                   const info = labels.days[date]
                   const count = events[date]?.length ?? 0
                   return (
-                    <td key={date} role="gridcell" className="p-0">
+                    // relative: the anchor for the shape and count laid over the button below.
+                    <td key={date} role="gridcell" className="relative p-0">
                       <button
                         type="button"
                         data-date={date}
@@ -313,23 +328,32 @@ export function CalendarView({
                           setFocused(date)
                         }}
                         onKeyDown={(event) => onKeyDown(event, date)}
-                        className={`focus-visible:outline-foreground flex h-11 w-full flex-col items-center justify-center rounded-md text-sm focus-visible:outline-4 focus-visible:outline-offset-2 ${dayClasses(info, date === today)} ${selected === date ? "font-bold underline" : ""}`}
+                        className={`focus-visible:outline-foreground flex h-11 w-full flex-col items-center justify-start rounded-md pt-1 text-sm focus-visible:outline-4 focus-visible:outline-offset-2 ${dayClasses(info, date === today)} ${selected === date ? "font-bold underline" : ""}`}
                       >
-                        {/* The day number and shape; the aria-label says it all in words. */}
-                        <span aria-hidden="true">{Number(date.slice(8))}</span>
-                        <span aria-hidden="true" className="flex items-center gap-0.5 text-[10px]">
-                          <StatusIcon status={info?.status ?? "none"} />
-                          {/* A past day that had events: a grey dot (no status colour, since
-                              there's nothing left to act on; choosing it lists the events). */}
-                          {info?.pastEvents && (
-                            <span
-                              data-marker="past"
-                              className="bg-muted-foreground size-1.5 rounded-full"
-                            />
-                          )}
-                          {count > 1 ? count : null}
-                        </span>
+                        {/* Only the day number is inside the button (WCAG 2.5.3, label in name:
+                            "6" is in the spoken name "Sunday, 6 December 2026, 2 events, ...").
+                            Before, the event count ran into it ("62"), which isn't in the name
+                            (found by the real-database e2e run, 26 Nov 2026). */}
+                        {Number(date.slice(8))}
                       </button>
+                      {/* The shape, past-day dot and event count, laid over the bottom of the
+                          button. aria-hidden: the button's name says them in words.
+                          pointer-events-none: a click on them goes through to the button. */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-1 flex items-center justify-center gap-0.5 text-[10px]"
+                      >
+                        <StatusIcon status={info?.status ?? "none"} />
+                        {/* A past day that had events: a grey dot (no status colour, since
+                            there's nothing left to act on; choosing it lists the events). */}
+                        {info?.pastEvents && (
+                          <span
+                            data-marker="past"
+                            className="bg-muted-foreground size-1.5 rounded-full"
+                          />
+                        )}
+                        {count > 1 ? count : null}
+                      </span>
                     </td>
                   )
                 })}
