@@ -146,7 +146,11 @@ async function LeaderDetailContent({
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p>
+          {/* [overflow-wrap:anywhere] (26 Nov 2026): an email address has no spaces, so a long
+              one (40 characters) couldn't wrap and pushed the page 6px wider than a 390px phone
+              (found by the real-database e2e run, RESP-E2E-01). It may now break at any point,
+              but only when it doesn't fit on one line. */}
+          <p className="[overflow-wrap:anywhere]">
             {leader.email ?? t("noEmail")}
             <br />
             <span className="text-muted-foreground text-sm">
@@ -268,7 +272,11 @@ async function LeaderDetailContent({
             action={linkLeaderToEvent.bind(null, locale, leader.id)}
             className="flex flex-wrap items-end gap-3"
           >
-            <div className="flex flex-col gap-2">
+            {/* w-full max-w-full on the box and the <select> (26 Nov 2026): a native select is as
+                wide as its longest option, and event titles with their dates can be wider than a
+                phone; capped, the browser cuts the text inside the box instead. From sm (640px)
+                up the box goes back to its natural width. */}
+            <div className="flex w-full max-w-full min-w-0 flex-col gap-2 sm:w-auto">
               <Label htmlFor="link-event">{t("eventLabel")}</Label>
               {/* A native <select> works with every keyboard and screen reader. Styled to
                   match the shadcn Input. */}
@@ -276,7 +284,7 @@ async function LeaderDetailContent({
                 id="link-event"
                 name="eventId"
                 required
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="border-input bg-background h-9 w-full max-w-full rounded-md border px-3 text-sm"
               >
                 {leader.linkableEvents.map((event) => (
                   <option key={event.id} value={event.id}>

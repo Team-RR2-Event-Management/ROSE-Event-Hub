@@ -132,6 +132,10 @@ test.describe("promotion and stats, real database", () => {
       .from("messages")
       .select("template, profile_id")
       .eq("event_id", eventId)
+      // Leader status emails only (promotion_keep, promotion_hold, promotion_full). The staff
+      // "every time is full" email (limit_hit, S2-4, added later on 26 Nov 2026) is logged
+      // against the event too, once per staff account, and is tested in its own spec.
+      .like("template", "promotion_%")
     if (error) throw new Error(`reading messages failed: ${error.code}`)
     return data as { template: string; profile_id: string }[]
   }
