@@ -17,7 +17,26 @@ const redirect = vi.fn((target: { href: string }) => {
 })
 
 vi.mock("@/lib/auth/guards", () => ({ requireStaff }))
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }))
+// The admin client: rpc() for edit_event(), and from("events").select(...).eq(...).single() for
+// the event as it was before the edit (its date and place), which resolves to `before`.
+let before: { data: unknown; error: unknown } = { data: null, error: null }
+const oldEvent = (overrides: Record<string, unknown> = {}) => ({
+  data: {
+    event_date: `${new Date().getFullYear() + 1}-03-10`,
+    location: "Dewan Komuniti",
+    town: null,
+    postcode: null,
+    status: "published",
+    ...overrides,
+  },
+  error: null,
+})
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    rpc,
+    from: () => ({ select: () => ({ eq: () => ({ single: async () => before }) }) }),
+  }),
+}))
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }))
 vi.mock("@/i18n/navigation", () => ({ redirect }))
 vi.mock("next/server", () => ({ after: (work: () => unknown) => work() }))
@@ -63,6 +82,7 @@ async function run(data: FormData) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  before = oldEvent()
   requireStaff.mockResolvedValue({ userId: "staff-1", email: "s@example.test" })
 })
 
@@ -96,7 +116,9 @@ describe("updateEvent", () => {
   it("EDIT-ACT-05 emails exactly the bookings the database returned", async () => {
     rpc.mockResolvedValue({ data: ["b1", "b2"], error: null })
     await run(form())
-    expect(sendEventChangedEmails).toHaveBeenCalledWith(EVENT, ["b1", "b2"])
+    expect(sendEventChangedEmails).toHaveBeenCalledWith(EVENT, ["b1", "b2"], {
+      tellLeaders: false,
+    })
     // The times are sent as UTC: 09:00 in Malaysia is 01:00 UTC.
     const args = rpc.mock.calls[0][1]
     expect(args.p_slots).toEqual([
@@ -112,5 +134,43 @@ describe("updateEvent and automatic offers", () => {
     rpc.mockResolvedValue({ data: [], error: null })
     await run(form())
     expect(sendOwedOfferEmails).toHaveBeenCalledWith(EVENT)
+  })
+})
+
+// Master-session review minor (26 Nov 2026): edit_event() returns only the bookings to tell, so
+// an event with no bookings yet whose date or place moved emailed nobody, not even its leaders,
+// who may be sharing a flyer with the old details. The action now compares the event's date and
+// place before and after the save. How it's faked: `before` is the event as the admin client
+// reads it before the edit; the form is the edit.
+describe("updateEvent tells leaders when the date or place moves", () => {
+  it("EDIT-ACT-06 a new date with no bookings still emails the leaders", async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    before = oldEvent({ event_date: `${new Date().getFullYear() + 1}-03-03` })
+    await run(form())
+    expect(sendEventChangedEmails).toHaveBeenCalledWith(EVENT, [], { tellLeaders: true })
+  })
+
+  it("EDIT-ACT-07 a new town with no bookings still emails the leaders", async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    await run(form({ town: "Klang" }))
+    expect(sendEventChangedEmails).toHaveBeenCalledWith(EVENT, [], { tellLeaders: true })
+  })
+
+  // If the old event can't be read, the save still goes ahead, and only the bookings the
+  // database returned are emailed (as before this fix): a failed read never blocks staff.
+  it("EDIT-ACT-08 an unreadable old event changes nothing about the save", async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    before = { data: null, error: { code: "XX000" } }
+    expect(await run(form({ town: "Klang" }))).toBe(`REDIRECT /staff/events/${EVENT}`)
+    expect(sendEventChangedEmails).not.toHaveBeenCalled()
+  })
+
+  // Review fix: a draft was never public, so nobody has its flyer. A copied event is a draft
+  // that keeps the original's leaders; moving the copy's date must not email them.
+  it("EDIT-ACT-09 moving a draft's date emails nobody", async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    before = oldEvent({ event_date: `${new Date().getFullYear() + 1}-03-03`, status: "draft" })
+    await run(form())
+    expect(sendEventChangedEmails).not.toHaveBeenCalled()
   })
 })

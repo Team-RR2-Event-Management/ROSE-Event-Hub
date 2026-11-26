@@ -34,7 +34,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }))
 vi.mock("@/lib/email/send", () => ({ sendEmail, logMessage, emailConfigured: () => true }))
 
-const { groupByRecipient, sendEventChangedEmails, sendEventCancelledEmails } =
+const { groupByRecipient, sendEventChangedEmails, sendEventCancelledEmails, resendEventNotice } =
   await import("@/lib/email/event-emails")
 const { EventNoticeEmail } = await import("@/emails/event-notice")
 
@@ -139,6 +139,47 @@ describe("sendEventChangedEmails", () => {
   it("EVT-EM-06 does nothing when there is nobody to tell", async () => {
     await sendEventChangedEmails(EVENT, [])
     expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  // Master-session review minor (26 Nov 2026): the date or place of an event nobody has booked
+  // yet moved. Its leaders may be sharing a flyer with the old details, so they're told.
+  it("EVT-EM-08 tells the leaders of a moved event with no bookings", async () => {
+    leaderRows = [{ leader_id: "L1", leader: { email: "lead@x.test" } }]
+    await sendEventChangedEmails(EVENT, [], { tellLeaders: true })
+    expect(sendEmail).toHaveBeenCalledTimes(1)
+    expect(sendEmail.mock.calls[0][0]).toMatchObject({
+      to: "lead@x.test",
+      template: "event_changed_leader",
+    })
+  })
+})
+
+// Master-session review minor (26 Nov 2026): a failed change or cancellation email showed in
+// the staff failed list, but Resend only answered "error". resendEventNotice sends one booking's
+// notice again, built from the event's current details, and never re-emails the leaders (their
+// notice isn't the one that failed). Same fakes as above.
+describe("resendEventNotice", () => {
+  it("EVT-EM-09 resends one booking's notice, without the leaders, and says how it went", async () => {
+    bookingRows = [booking("b1", { email: "amy@x.test" })]
+    leaderRows = [{ leader_id: "L1", leader: { email: "lead@x.test" } }]
+    expect(await resendEventNotice("changed", EVENT, "b1")).toBe("sent")
+    expect(sendEmail).toHaveBeenCalledTimes(1)
+    expect(sendEmail.mock.calls[0][0]).toMatchObject({
+      to: "amy@x.test",
+      template: "event_changed",
+    })
+  })
+
+  it("EVT-EM-10 reports no_recipient when the booking has nobody to email", async () => {
+    bookingRows = [booking("b1", { email: null })]
+    expect(await resendEventNotice("cancelled", EVENT, "b1")).toBe("no_recipient")
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it("EVT-EM-11 reports a failed send as failed", async () => {
+    bookingRows = [booking("b1", { email: "amy@x.test" })]
+    sendEmail.mockResolvedValueOnce("failed")
+    expect(await resendEventNotice("cancelled", EVENT, "b1")).toBe("failed")
   })
 })
 

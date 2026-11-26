@@ -33,6 +33,9 @@ vi.mock("@/lib/auth/guards", () => ({ requireStaff }))
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }) }))
 vi.mock("@/lib/email/booking-emails", () => ({ sendBookingEmail, sendReminderEmail }))
 vi.mock("next/cache", () => ({ refresh }))
+// The event change/cancellation notice resender (26 Nov 2026 review minor).
+const resendEventNotice = vi.fn(async () => "sent")
+vi.mock("@/lib/email/event-emails", () => ({ resendEventNotice }))
 
 const { resendEmail } = await import("@/lib/notifications/actions")
 
@@ -74,6 +77,8 @@ beforeEach(() => {
   sendBookingEmail.mockResolvedValue("sent")
   sendReminderEmail.mockReset()
   sendReminderEmail.mockResolvedValue("sent")
+  resendEventNotice.mockClear()
+  resendEventNotice.mockResolvedValue("sent")
 })
 
 describe("resendEmail", () => {
@@ -181,5 +186,32 @@ describe("resendEmail", () => {
     expect(await press()).toEqual({ outcome: "not_needed" })
     expect(sendBookingEmail).not.toHaveBeenCalled()
     expect(sendReminderEmail).not.toHaveBeenCalled()
+  })
+})
+
+// Master-session review minor (26 Nov 2026): a failed "this event has changed" or "this event
+// has been cancelled" email showed in the failed list, but Resend only answered "server_error".
+// It now resends that one booking's notice (with the event's current details, no leaders), when
+// the booking still fits it. Same fakes; the row's booking also carries its event_id.
+describe("resendEmail for event notices", () => {
+  it("NOTIF-ACT-10 resends a failed change notice to a booking that still holds a place", async () => {
+    row = failedRow({ template: "event_changed" }, { status: "booked", event_id: "e1" })
+    expect(await press()).toEqual({ outcome: "resent" })
+    expect(resendEventNotice).toHaveBeenCalledWith("changed", "e1", "b1")
+    expect(sendBookingEmail).not.toHaveBeenCalled()
+  })
+
+  it("NOTIF-ACT-11 resends a failed cancellation notice to a cancelled booking", async () => {
+    row = failedRow({ template: "event_cancelled" }, { status: "cancelled", event_id: "e1" })
+    expect(await press()).toEqual({ outcome: "resent" })
+    expect(resendEventNotice).toHaveBeenCalledWith("cancelled", "e1", "b1")
+  })
+
+  // She cancelled her own place after the change: telling her about the change now would only
+  // confuse, so the row is retired as "not needed" and nothing is sent.
+  it("NOTIF-ACT-12 a change notice for a place since cancelled is not needed", async () => {
+    row = failedRow({ template: "event_changed" }, { status: "cancelled", event_id: "e1" })
+    expect(await press()).toEqual({ outcome: "not_needed" })
+    expect(resendEventNotice).not.toHaveBeenCalled()
   })
 })

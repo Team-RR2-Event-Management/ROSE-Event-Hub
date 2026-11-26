@@ -258,6 +258,19 @@ Deno.serve(async (req) => {
     if (!to) continue
     const locale = o.locale === "ms" ? "ms" : "en"
 
+    // Claim the offer's email before sending (26 Nov 2026 review minor; migration
+    // 20261126000400): the app may be sending the same owed offer at this very moment (after a
+    // cancel or edit), and only the caller that wins claim_offer_email() sends. false = someone
+    // else has it: skip. It's claimed only now, after the read worked and there's someone to
+    // email, so a skipped offer isn't held by a claim it never used (a claim also runs out
+    // after 10 minutes). A failed check is logged and the email still goes, like the app
+    // (lib/waitlist/auto-offers.ts): a rare double email is better than a missed offer.
+    const { data: claimed, error: claimError } = await db.rpc("claim_offer_email", {
+      p_booking_id: bookingId,
+    })
+    logIfFailed("offer claim", claimError)
+    if (!claimError && claimed === false) continue
+
     let status: "sent" | "failed" = "failed"
     let providerId: string | null = null
     if (resend) {

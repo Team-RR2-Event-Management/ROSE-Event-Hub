@@ -23,7 +23,7 @@ import { after } from "next/server"
 import { z } from "zod"
 
 import { requireStaff } from "@/lib/auth/guards"
-import { sendBookingEmail } from "@/lib/email/booking-emails"
+import { sendOfferEmailOnce } from "@/lib/waitlist/auto-offers"
 import { safeLocale } from "@/lib/i18n-locale"
 import { syncPromotionStatusForBooking } from "@/lib/promotion/sync"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -104,7 +104,9 @@ export async function offerPlace(
       // After the response, so staff see the result at once: the offer email with its 24-hour
       // Accept button (to the leader if she has no email; lib/email/recipient.ts), and the
       // promotion status check (the offer takes a place, which can make the event Full).
-      after(() => sendBookingEmail(id, "waitlist_offer"))
+      // The offer email is claimed first (sendOfferEmailOnce; 26 Nov 2026 review minor), so
+      // the 15-minute Edge Function run can't send the same offer at the same moment.
+      after(() => sendOfferEmailOnce(id))
       after(() => syncPromotionStatusForBooking(id))
       // Re-read the page, so the list and the free times show the change.
       refresh()

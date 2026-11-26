@@ -171,8 +171,14 @@ export async function getClosedEventTitle(eventId: string): Promise<string | nul
  * the general "Not open for booking". Public pages read with the secret-key client, so this
  * selects only the title.
  *
+ * Drafts are left out (26 Nov 2026 review minor): a draft was never public, so if it's
+ * cancelled its page stays "Page not found". cancel_event() records the status it had in
+ * cancelled_from (migration 20261126000400); events cancelled before that have none and are
+ * still named, since what they were isn't known.
+ *
  * @param eventId - the id from the URL (checked here, because URLs can hold anything)
- * @returns the event's title, or null if the id is malformed or no cancelled event has it
+ * @returns the event's title, or null if the id is malformed or no cancelled event (that
+ *   wasn't a draft) has it
  * @throws if the database can't be read
  */
 export async function getCancelledEventTitle(eventId: string): Promise<string | null> {
@@ -184,6 +190,10 @@ export async function getCancelledEventTitle(eventId: string): Promise<string | 
     .select("title")
     .eq("id", eventId)
     .eq("status", "cancelled")
+    // Not a cancelled draft. PostgREST's or= filter: "cancelled_from is null OR cancelled_from
+    // is not 'draft'". A plain neq would also drop the null rows (in SQL, null <> 'draft' is
+    // null, not true), which are the events cancelled before the column existed.
+    .or("cancelled_from.is.null,cancelled_from.neq.draft")
     .maybeSingle()
   if (error) throw new Error(`getCancelledEventTitle failed: ${error.code}`)
   return data?.title ?? null

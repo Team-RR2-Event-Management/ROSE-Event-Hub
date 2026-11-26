@@ -89,6 +89,7 @@ export type Database = {
           is_18_plus: boolean
           leader_id: string | null
           locale: string
+          offer_email_claimed_at: string | null
           offer_expires_at: string | null
           offered_at: string | null
           reference: string | null
@@ -110,6 +111,7 @@ export type Database = {
           is_18_plus: boolean
           leader_id?: string | null
           locale?: string
+          offer_email_claimed_at?: string | null
           offer_expires_at?: string | null
           offered_at?: string | null
           reference?: string | null
@@ -131,6 +133,7 @@ export type Database = {
           is_18_plus?: boolean
           leader_id?: string | null
           locale?: string
+          offer_email_claimed_at?: string | null
           offer_expires_at?: string | null
           offered_at?: string | null
           reference?: string | null
@@ -208,6 +211,7 @@ export type Database = {
         Row: {
           auto_offer: boolean
           cancelled_at: string | null
+          cancelled_from: string | null
           capacity: number
           created_at: string
           created_by: string | null
@@ -228,6 +232,7 @@ export type Database = {
         Insert: {
           auto_offer?: boolean
           cancelled_at?: string | null
+          cancelled_from?: string | null
           capacity: number
           created_at?: string
           created_by?: string | null
@@ -248,6 +253,7 @@ export type Database = {
         Update: {
           auto_offer?: boolean
           cancelled_at?: string | null
+          cancelled_from?: string | null
           capacity?: number
           created_at?: string
           created_by?: string | null
@@ -464,6 +470,7 @@ export type Database = {
       }
       cancel_booking: { Args: { p_booking_id: string }; Returns: string }
       cancel_event: { Args: { p_event_id: string }; Returns: string[] }
+      claim_offer_email: { Args: { p_booking_id: string }; Returns: boolean }
       copy_event: {
         Args: { p_created_by: string; p_event_id: string; p_new_date: string }
         Returns: string

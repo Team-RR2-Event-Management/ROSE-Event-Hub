@@ -408,6 +408,28 @@ export async function updateEvent(
   // The same rule as creating an event: the date can't be before today in Malaysia.
   if (parsed.event.eventDate < todayInEventZone(new Date())) return failed("date_in_past")
 
+  // The event's date and place as they are now, before the edit (26 Nov 2026 review minor).
+  // edit_event() only returns the bookings to tell, so with no bookings yet the app couldn't
+  // tell that the date or place moved, and the leaders (who may be sharing a flyer with the old
+  // details) heard nothing. Compared after the save below. A failed read is ignored: it only
+  // means the leaders aren't told unless someone has booked, which is how it worked before.
+  const { data: oldEvent } = await createAdminClient()
+    .from("events")
+    .select("event_date, location, town, postcode, status")
+    .eq("id", eventId)
+    .single()
+  // Empty town and postcode are null in the database and after the schema, so null and null
+  // compare equal; the location is required, so it's always text. A draft is left out: it was
+  // never public, so nobody has its flyer (a copied event is a draft that keeps the original's
+  // leaders, and moving its date must not email them; found in review, 26 Nov 2026).
+  const placeOrDateMoved =
+    oldEvent !== null &&
+    oldEvent.status !== "draft" &&
+    (oldEvent.event_date !== parsed.event.eventDate ||
+      oldEvent.location !== parsed.event.location ||
+      (oldEvent.town ?? null) !== (parsed.event.town ?? null) ||
+      (oldEvent.postcode ?? null) !== (parsed.event.postcode ?? null))
+
   let notify: string[] = []
   const error = await attempt(async () => {
     const { data, error } = await createAdminClient().rpc("edit_event", {
@@ -437,7 +459,11 @@ export async function updateEvent(
   // promotion status (a changed limit can make the event Full, or no longer Full). Both never
   // throw. They're scheduled before the redirect, because redirect works by throwing.
   const toTell = notify
-  if (toTell.length > 0) after(() => sendEventChangedEmails(eventId, toTell))
+  // The leaders are told whenever bookings are (as before), and now also when the date or
+  // place moved with nobody booked yet (tellLeaders).
+  if (toTell.length > 0 || placeOrDateMoved) {
+    after(() => sendEventChangedEmails(eventId, toTell, { tellLeaders: placeOrDateMoved }))
+  }
   // A raised limit may have been offered to the waiting list inside edit_event() (when the
   // event's automatic offers are on); those offers' emails go now (design 4.2).
   after(() => sendOwedOfferEmails(eventId))

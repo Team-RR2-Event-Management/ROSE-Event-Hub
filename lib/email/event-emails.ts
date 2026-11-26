@@ -17,6 +17,13 @@
  * Every email is logged in `messages`: one row per booking for 1 and 2 (so each booking's
  * history shows it), and one row with the event and leader for 3.
  *
+ * Two review minors fixed (26 Nov 2026):
+ *   - sendEventChangedEmails() can be asked to tell the leaders even with no bookings to tell
+ *     (an event nobody has booked yet moved its date or place; lib/events/actions.ts decides);
+ *   - resendEventNotice() resends one booking's failed notice, for the staff Resend button
+ *     (lib/notifications/actions.ts). It's built from the event's current details, like every
+ *     notice, and never re-emails the leaders.
+ *
  * Rules: server only (admin client). Never throws, and logs only error codes or class names.
  */
 import "server-only"
@@ -33,6 +40,7 @@ import { formatEventDate, formatSlotRange } from "@/lib/events/time"
 import { safeLocale } from "@/lib/i18n-locale"
 import { createAdminClient } from "@/lib/supabase/admin"
 
+import type { SendOutcome } from "./booking-emails"
 import { chooseRecipient } from "./recipient"
 import { logMessage, sendEmail, type MessageTemplate } from "./send"
 import { emailT, type EmailBooking } from "./translate"
@@ -129,15 +137,23 @@ function toEmailBooking(row: NoticeRow, locale: Locale, forLeader: boolean): Ema
  * @param kind - changed or cancelled
  * @param eventId - the event
  * @param bookingIds - the bookings to tell, from edit_event() or cancel_event()
+ * @param leaders - whether the linked leaders get their notice: "auto" (a cancellation always;
+ *   a change when it touched a booking), "always" (also a change with no bookings: its date or
+ *   place moved), or "never" (a staff resend of one booking's notice)
+ * @returns how the last booking email went ("no_recipient" when there was none to send, "error"
+ *   if something threw); the leaders' sends don't count. Never throws.
  */
 async function sendEventNotices(
   kind: EventNoticeKind,
   eventId: string,
   bookingIds: string[],
-): Promise<void> {
-  // A change that touched nobody needs no email. A cancellation always tells the leaders, even
-  // with no bookings: they may still be sharing the event's link and flyer (final review fix).
-  if (bookingIds.length === 0 && kind === "changed") return
+  leaders: "auto" | "always" | "never",
+): Promise<SendOutcome> {
+  // A change that touched nobody needs no email, unless its date or place moved ("always").
+  // A cancellation always tells the leaders, even with no bookings: they may still be sharing
+  // the event's link and flyer (final review fix).
+  if (bookingIds.length === 0 && kind === "changed" && leaders !== "always") return "no_recipient"
+  let outcome: SendOutcome = "no_recipient"
   const template: MessageTemplate = kind === "changed" ? "event_changed" : "event_cancelled"
   const leaderTemplate: MessageTemplate =
     kind === "changed" ? "event_changed_leader" : "event_cancelled_leader"
@@ -203,16 +219,18 @@ async function sendEventNotices(
         text,
       })
       for (const id of rest) await logMessage(id, template, group.locale, status, null)
+      outcome = status
     }
 
-    // 3: the linked leaders not already emailed above.
-    const leaders = (
+    // 3: the linked leaders not already emailed above (none for a staff resend).
+    if (leaders === "never") return outcome
+    const leaderRows = (
       (leadersRead.data ?? []) as unknown as {
         leader_id: string
         leader: { email: string | null } | null
       }[]
     ).filter((row) => row.leader?.email && !emailed.has(row.leader.email.toLowerCase()))
-    if (leaders.length === 0) return
+    if (leaderRows.length === 0) return outcome
 
     // The title from the event itself, so it's right even when no booking was read.
     const eventTitle =
@@ -225,7 +243,7 @@ async function sendEventNotices(
     )(`eventNotice.${kind}Subject`, { event: eventTitle })}`
     // allSettled: one failed send never stops the others (sendEmail doesn't throw anyway).
     await Promise.allSettled(
-      leaders.map((row) =>
+      leaderRows.map((row) =>
         sendEmail({
           bookingId: null,
           eventId,
@@ -239,6 +257,7 @@ async function sendEventNotices(
         }),
       ),
     )
+    return outcome
   } catch (err) {
     // Our own errors carry only a code; anything else is logged by its class name only.
     const ours = err instanceof Error && err.message.startsWith("load bookings failed: ")
@@ -246,6 +265,7 @@ async function sendEventNotices(
       `sendEventNotices(${kind}) failed:`,
       ours ? (err as Error).message : (err as Error)?.name,
     )
+    return "error"
   }
 }
 
@@ -254,9 +274,16 @@ async function sendEventNotices(
  *
  * @param eventId - the edited event
  * @param bookingIds - the bookings edit_event() returned
+ * @param options.tellLeaders - true when the event's date or place moved: the leaders are told
+ *   even if no booking was (they share flyers with those details). Leaders are always told
+ *   when any booking is.
  */
-export async function sendEventChangedEmails(eventId: string, bookingIds: string[]): Promise<void> {
-  await sendEventNotices("changed", eventId, bookingIds)
+export async function sendEventChangedEmails(
+  eventId: string,
+  bookingIds: string[],
+  options: { tellLeaders?: boolean } = {},
+): Promise<void> {
+  await sendEventNotices("changed", eventId, bookingIds, options.tellLeaders ? "always" : "auto")
 }
 
 /**
@@ -270,5 +297,24 @@ export async function sendEventCancelledEmails(
   eventId: string,
   bookingIds: string[],
 ): Promise<void> {
-  await sendEventNotices("cancelled", eventId, bookingIds)
+  await sendEventNotices("cancelled", eventId, bookingIds, "auto")
+}
+
+/**
+ * Resends one booking's change or cancellation notice (the staff Resend button on a failed
+ * row). The email shows the event's details as they are now, so it's never out of date, and
+ * the leaders aren't emailed again. Never throws.
+ *
+ * @param kind - "changed" or "cancelled", from the failed row's template
+ * @param eventId - the booking's event
+ * @param bookingId - the booking whose notice failed
+ * @returns "sent", "failed" or "skipped" (from the send), "no_recipient" (no address to send to
+ *   any more), or "error"
+ */
+export async function resendEventNotice(
+  kind: EventNoticeKind,
+  eventId: string,
+  bookingId: string,
+): Promise<SendOutcome> {
+  return sendEventNotices(kind, eventId, [bookingId], "never")
 }
