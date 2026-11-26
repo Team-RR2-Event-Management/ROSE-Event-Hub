@@ -90,6 +90,7 @@ export type Database = {
           leader_id: string | null
           locale: string
           offer_expires_at: string | null
+          offered_at: string | null
           reference: string | null
           reminder_1d_sent_at: string | null
           reminder_3d_sent_at: string | null
@@ -110,6 +111,7 @@ export type Database = {
           leader_id?: string | null
           locale?: string
           offer_expires_at?: string | null
+          offered_at?: string | null
           reference?: string | null
           reminder_1d_sent_at?: string | null
           reminder_3d_sent_at?: string | null
@@ -130,6 +132,7 @@ export type Database = {
           leader_id?: string | null
           locale?: string
           offer_expires_at?: string | null
+          offered_at?: string | null
           reference?: string | null
           reminder_1d_sent_at?: string | null
           reminder_3d_sent_at?: string | null
@@ -213,6 +216,8 @@ export type Database = {
           notified_status: string | null
           postcode: string | null
           promotion_status: string
+          auto_offer: boolean
+          cancelled_at: string | null
           purged_at: string | null
           status: string
           title: string
@@ -231,6 +236,8 @@ export type Database = {
           notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
+          auto_offer?: boolean
+          cancelled_at?: string | null
           purged_at?: string | null
           status?: string
           title: string
@@ -249,6 +256,8 @@ export type Database = {
           notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
+          auto_offer?: boolean
+          cancelled_at?: string | null
           purged_at?: string | null
           status?: string
           title?: string
@@ -466,6 +475,27 @@ export type Database = {
           status: string
         }[]
       }
+      auto_offer_event: { Args: { p_event_id: string }; Returns: number }
+      cancel_event: { Args: { p_event_id: string }; Returns: string[] }
+      copy_event: {
+        Args: { p_created_by: string; p_event_id: string; p_new_date: string }
+        Returns: string
+      }
+      edit_event: {
+        Args: {
+          p_capacity: number
+          p_description: string
+          p_event_date: string
+          p_event_id: string
+          p_location: string
+          p_postcode: string
+          p_slots: Json
+          p_title: string
+          p_town: string
+          p_waitlist_enabled: boolean
+        }
+        Returns: string[]
+      }
       lookup_booking_limited: {
         Args: { p_email: string; p_reference: string }
         Returns: {
@@ -482,6 +512,7 @@ export type Database = {
         Args: { p_booking_id: string; p_slot_id?: string }
         Returns: string
       }
+      owed_offer_bookings: { Args: { p_event_id?: string }; Returns: string[] }
       purge_old_bookings: { Args: never; Returns: number }
       sync_promotion_status: {
         Args: { p_event_id: string }

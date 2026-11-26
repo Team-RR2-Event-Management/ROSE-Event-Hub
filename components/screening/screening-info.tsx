@@ -22,6 +22,7 @@ import type { ReactNode } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
+import { PRIVACY_PATH } from "@/lib/privacy"
 
 // The pages ROSE publishes that the facts come from. Kept here (not in the message files)
 // because they are addresses, not words to translate. The Malay-language Program ROSE page is
@@ -159,6 +160,14 @@ export async function ScreeningInfo() {
       <p>
         <Link href="/on-the-day" className="underline underline-offset-4">
           {t("onTheDayLink")}
+        </Link>
+      </p>
+
+      {/* C10 (W5 "View privacy policy"): what happens to the details given when booking. A
+          normal link (same tab): there's no form on this page to lose. */}
+      <p>
+        <Link href={PRIVACY_PATH} className="underline underline-offset-4">
+          {t("privacyLink")}
         </Link>
       </p>
 

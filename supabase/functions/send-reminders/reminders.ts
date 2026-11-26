@@ -244,8 +244,11 @@ export function formatWhen(startsAt: string, endsAt: string, locale: ReminderLoc
   return `${date}, ${time.format(new Date(startsAt))}–${time.format(new Date(endsAt))}`
 }
 
-/** Makes text safe to put inside HTML: the five characters HTML treats as special. */
-function escapeHtml(text: string): string {
+/**
+ * Makes text safe to put inside HTML: the five characters HTML treats as special.
+ * Exported (26 Nov 2026) so offers.ts, the overnight offer email, escapes the same way.
+ */
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;") // first, so the entities added below aren't escaped twice
     .replace(/</g, "&lt;")
@@ -254,8 +257,11 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;")
 }
 
-/** Fills "{name}" placeholders in a sentence, e.g. fill("Hi {firstName},", { firstName: "Ana" }). */
-function fill(template: string, values: Record<string, string>): string {
+/**
+ * Fills "{name}" placeholders in a sentence, e.g. fill("Hi {firstName},", { firstName: "Ana" }).
+ * Exported (26 Nov 2026) for offers.ts.
+ */
+export function fill(template: string, values: Record<string, string>): string {
   // {(\w+)} matches a "{", then one or more letters/digits (captured as the name), then "}".
   return template.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match)
 }

@@ -54,7 +54,8 @@
       "draft": "Draf",
       "published": "Diterbitkan",
       "closed": "Ditutup",
-      "completed": "Selesai"
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
     },
     "newTitle": "Acara baharu",
     "newDescription": "Acara disimpan sebagai draf. Tambah slot masa, kemudian terbitkan.",
@@ -109,7 +110,8 @@
       "not_found": "Acara atau slot itu sudah tiada.",
       "server_error": "Ada masalah. Sila cuba lagi.",
       "last_slot": "Ini satu-satunya slot masa acara ini, jadi ia tidak boleh dipadam semasa acara diterbitkan. Tutup slot ini sebaliknya.",
-      "event_not_editable": "Acara ini sudah ditutup atau selesai, jadi slot masa baharu tidak boleh ditambah."
+      "event_not_editable": "Acara ini telah dibatalkan, ditutup atau selesai (atau tarikhnya telah berlalu), jadi ia tidak boleh diubah.",
+      "slot_below_taken": "Had sesuatu masa tidak boleh lebih rendah daripada tempat yang sudah diambil."
     },
     "waitlist": {
       "title": "Senarai menunggu",
@@ -177,6 +179,49 @@
         "cancelled": "Dibatalkan",
         "waitlisted": "Masih menunggu"
       }
+    },
+    "edit": {
+      "link": "Edit acara",
+      "title": "Edit acara",
+      "description": "Ubah butiran, tarikh, atau masa mula, tempoh atau had sesuatu masa. Sesiapa yang tarikh, masa atau tempatnya berubah akan dihantar e-mel.",
+      "back": "Kembali ke acara",
+      "slotsTitle": "Masa",
+      "slotsHint": "Jika anda mengubah tarikh, setiap masa berpindah ke tarikh baharu pada jam yang sama.",
+      "slotLegend": "Masa sekarang {time}",
+      "save": "Simpan perubahan"
+    },
+    "copy": {
+      "title": "Salin acara ini",
+      "hint": "Membuat draf dengan butiran, masa, had dan ketua yang sama pada tarikh yang anda pilih. Tempahan tidak disalin, dan setiap ketua mendapat pautan peribadi baharu.",
+      "dateLabel": "Tarikh salinan",
+      "submit": "Salin acara",
+      "copying": "Menyalin…"
+    },
+    "cancelEvent": {
+      "link": "Batalkan acara",
+      "isCancelled": "Acara ini telah dibatalkan. Semua yang menempah atau menunggu telah dihantar e-mel.",
+      "title": "Batalkan {title}?",
+      "back": "Kembali ke acara",
+      "warning": "{count, plural, =0 {Tiada sesiapa yang menempah atau menunggu, jadi tiada e-mel akan dihantar.} other {# orang menempah atau menunggu. Tempat mereka akan dibatalkan dan setiap orang akan dihantar e-mel, begitu juga ketua acara.}}",
+      "final": "Ini tidak boleh dibuat asal. Acara tidak akan menerima tempahan lagi, dan halamannya akan menyatakan ia telah dibatalkan.",
+      "confirm": "Ya, batalkan acara",
+      "keep": "Tidak, kekalkan",
+      "already": "Acara ini sudah dibatalkan.",
+      "past": "Tarikh acara ini telah berlalu, jadi ia tidak boleh dibatalkan. Ia kekal dalam acara lepas.",
+      "errors": {
+        "event_in_past": "Tarikh acara ini telah berlalu, jadi ia tidak boleh dibatalkan.",
+        "event_already_cancelled": "Acara ini sudah dibatalkan.",
+        "not_found": "Acara itu tidak lagi wujud.",
+        "server_error": "Ada masalah, jadi acara tidak dibatalkan. Sila cuba lagi."
+      }
+    },
+    "autoOffer": {
+      "label": "Tawarkan tempat secara automatik",
+      "hint": "Apabila seseorang membatalkan atau tawaran tamat, tempat itu ditawarkan melalui e-mel kepada orang seterusnya dalam senarai menunggu, dengan 24 jam untuk menerima. Anda masih boleh menawarkan tempat sendiri.",
+      "on": "Tawaran automatik: hidup. Tempat yang kosong diberikan kepada senarai menunggu mengikut giliran.",
+      "off": "Tawaran automatik: mati. Kakitangan menawarkan tempat yang kosong daripada senarai menunggu.",
+      "switchOn": "Hidupkan tawaran automatik",
+      "switchOff": "Matikan tawaran automatik"
     }
   },
   "PublicEvents": {
@@ -194,7 +239,9 @@
     "backToEvents": "Semua acara",
     "loading": "Memuatkan…",
     "screeningLink": "Tentang saringan",
-    "onTheDayLink": "Apa yang dijangka pada hari tersebut"
+    "onTheDayLink": "Apa yang dijangka pada hari tersebut",
+    "cancelledTitle": "Acara ini telah dibatalkan",
+    "cancelledBody": "Maaf, acara saringan ini tidak diteruskan. Sesiapa yang telah menempah sudah dihantar e-mel. Acara lain yang akan datang disenaraikan di laman utama."
   },
   "BookingForm": {
     "slotLegend": "Pilih masa",
@@ -224,7 +271,9 @@
       "bot_check": "Maaf, kami tidak dapat menerima borang itu. Sila tunggu beberapa saat dan cuba lagi.",
       "server_error": "Ada masalah. Sila cuba lagi."
     },
-    "onTheDayLink": "Apa yang dijangka pada hari tersebut"
+    "onTheDayLink": "Apa yang dijangka pada hari tersebut",
+    "privacyLink": "Baca notis privasi",
+    "opensInNewTab": "(dibuka dalam tab baharu)"
   },
   "PublicError": {
     "title": "Berlaku masalah di pihak kami",
@@ -286,6 +335,18 @@
         "title": "Acara penuh",
         "body": "Semua masa sudah penuh. Sila jangan iklankan acara ini."
       }
+    },
+    "eventNotice": {
+      "changedSubject": "{event} telah berubah",
+      "changedHeading": "Acara ini telah berubah",
+      "changedBody": "Tarikh, masa atau tempat {event} telah berubah. Butiran baharu ada di bawah. Jika ia tidak sesuai lagi, anda boleh membatalkan tempat anda di halaman Urus tempahan saya.",
+      "cancelledSubject": "{event} telah dibatalkan",
+      "cancelledHeading": "Acara ini telah dibatalkan",
+      "cancelledBody": "Maaf, {event} telah dibatalkan, jadi tempat ini tidak lagi sah. Anda tidak perlu berbuat apa-apa.",
+      "leaderGreeting": "Salam,",
+      "forName": "Untuk {firstName}:",
+      "leaderChangedBody": "{event} telah berubah. Sila semak tarikh, masa dan tempat baharu di ruang ketua anda sebelum berkongsi lagi.",
+      "leaderCancelledBody": "{event} telah dibatalkan. Sila berhenti berkongsi pautan dan risalahnya."
     }
   },
   "ActionLink": {
@@ -415,7 +476,8 @@
       "draft": "Draf",
       "published": "Diterbitkan",
       "closed": "Ditutup",
-      "completed": "Selesai"
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
     }
   },
   "StaffLeaders": {
@@ -504,7 +566,8 @@
       "draft": "Draf",
       "published": "Diterbitkan",
       "closed": "Ditutup",
-      "completed": "Selesai"
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
     },
     "bookingStatus": {
       "booked": "Ditempah",
@@ -570,7 +633,9 @@
       "consent_required": "Sila tandakan kotak untuk mengesahkan dia bersetuju dengan cara ROSE menyimpan butirannya.",
       "invalid_input": "Sila semak namanya, e-mel dan masa yang dipilih.",
       "server_error": "Ada masalah. Sila cuba lagi."
-    }
+    },
+    "privacyLink": "Baca notis privasi",
+    "opensInNewTab": "(dibuka dalam tab baharu)"
   },
   "LeaderSignups": {
     "title": "Pendaftaran saya",
@@ -655,7 +720,8 @@
     "mySignups": "Pendaftaran saya",
     "myStats": "Statistik saya",
     "manageBooking": "Urus tempahan saya",
-    "screening": "Tentang saringan"
+    "screening": "Tentang saringan",
+    "privacy": "Privasi"
   },
   "Promotion": {
     "heading": "Promosi",
@@ -728,7 +794,7 @@
       "attended": "Hadir",
       "no_show": "Tidak hadir"
     },
-    "waitlistNumber": "Nombor senarai menunggu anda ialah {position}. Kakitangan akan menawarkan tempat apabila ada kekosongan.",
+    "waitlistNumber": "Nombor senarai menunggu anda ialah {position}. Kami akan menghantar e-mel jika ada tempat kosong.",
     "offerUntil": "Gunakan butang Terima dalam e-mel anda sebelum {when} untuk mengambil tempat itu.",
     "started": "Masa ini sudah bermula, jadi ia tidak boleh dibatalkan di sini.",
     "cancelButton": "Batalkan tempahan saya",
@@ -786,7 +852,8 @@
     "sourceProgram": "Yayasan ROSE: Program ROSE",
     "sourceLab": "Yayasan ROSE: Ujian DNA HPV yang Disahkan Secara Klinikal",
     "sourceCare": "Yayasan ROSE: Rantaian Penjagaan",
-    "backHome": "Kembali ke laman utama"
+    "backHome": "Kembali ke laman utama",
+    "privacyLink": "Cara kami menjaga butiran anda"
   },
   "OnTheDay": {
     "title": "Apa yang dijangka pada hari tersebut",
@@ -831,5 +898,32 @@
     "textXLarge": "Teks lebih besar",
     "highContrast": "Kontras tinggi",
     "switchLanguage": "English"
+  },
+  "Privacy": {
+    "title": "Notis privasi",
+    "intro": "Halaman ini menerangkan maklumat yang disimpan oleh ROSE Event Hub apabila anda menempah tempat saringan, sebabnya, dan untuk berapa lama.",
+    "demoNote": "ROSE Event Hub ialah projek pelajar untuk demonstrasi. Hanya masukkan butiran rekaan atau ujian.",
+    "collectTitle": "Apa yang kami simpan",
+    "collectName": "Nama pertama anda.",
+    "collectEmail": "Alamat e-mel anda, jika diberikan, untuk menghantar pengesahan, peringatan dan sebarang tawaran tempat.",
+    "collectLeader": "Jika ketua komuniti menempah untuk anda tanpa e-mel, butiran ketua itu digunakan untuk menghubungi anda.",
+    "collectTicks": "Bahawa anda mengesahkan berumur 18 tahun ke atas, dan bersetuju dengan notis ini.",
+    "collectReference": "Rujukan tempahan anda, masa yang dipilih, dan sama ada anda hadir.",
+    "collectNoHealth": "Kami tidak pernah bertanya tentang kesihatan anda.",
+    "whyTitle": "Mengapa kami menyimpannya",
+    "whyBody": "Hanya untuk menyimpan tempat anda, menghantar mesej tentang tempahan anda, dan membantu ROSE merancang bilangan tempat untuk setiap acara.",
+    "whoTitle": "Siapa yang mengendalikannya",
+    "whoSupabase": "Supabase menyimpan butiran tempahan dalam pangkalan datanya.",
+    "whoResend": "Resend menghantar e-mel.",
+    "keepTitle": "Berapa lama kami menyimpannya",
+    "keepBody": "Nama, e-mel dan rujukan tempahan anda dipadam secara automatik {days} hari selepas acara. Hanya jumlah, seperti bilangan yang hadir, disimpan.",
+    "trackingTitle": "Tiada penjejakan",
+    "trackingBody": "Pautan ketua hanya mengira tempahan. Kami tidak merekod alamat IP anda atau menjejak anda di internet.",
+    "choicesTitle": "Pilihan anda",
+    "choicesBody": "Anda boleh membatalkan tempahan pada bila-bila masa sebelum temu janji anda, yang akan mengeluarkan anda daripada acara.",
+    "choicesLink": "Urus tempahan saya",
+    "contactTitle": "Soalan",
+    "contactBody": "Untuk soalan tentang butiran anda, atau untuk meminta ia dipadam lebih awal, e-mel:",
+    "backHome": "Kembali ke laman utama"
   }
 }

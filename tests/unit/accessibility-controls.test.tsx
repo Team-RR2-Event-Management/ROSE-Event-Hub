@@ -37,7 +37,7 @@ vi.mock("next/navigation", () => ({
 }))
 
 const { AccessibilityControls } = await import("@/components/site/accessibility-controls")
-const { LanguageSwitch } = await import("@/components/site/language-switch")
+const { LanguageSwitch, LanguageSwitchPathOnly } = await import("@/components/site/language-switch")
 
 const labels = {
   textSize: "Text size",
@@ -135,6 +135,15 @@ describe("language button", () => {
     render(<LanguageSwitch locale="en" label="Bahasa Melayu" />)
     const link = screen.getByRole("link", { name: "Bahasa Melayu" })
     expect(link.getAttribute("href")).toBe("/e/123?ref=ABC123")
+    expect(link.getAttribute("data-locale")).toBe("ms")
+  })
+
+  // Until the address's query is known (a static page before the browser takes over), the
+  // button must still keep the visitor on the same page, not send them to the home page.
+  it("A11Y-23 links to the same page (without the query) before the query is known", () => {
+    render(<LanguageSwitchPathOnly locale="en" label="Bahasa Melayu" />)
+    const link = screen.getByRole("link", { name: "Bahasa Melayu" })
+    expect(link.getAttribute("href")).toBe("/e/123")
     expect(link.getAttribute("data-locale")).toBe("ms")
   })
 
