@@ -822,5 +822,14 @@
     "sourcesTitle": "Sumber maklumat ini",
     "sourceProgram": "Yayasan ROSE: Program ROSE",
     "backHome": "Kembali ke laman utama"
+  },
+  "Accessibility": {
+    "skipToContent": "Langkau ke kandungan utama",
+    "textSize": "Saiz teks",
+    "textNormal": "Teks biasa",
+    "textLarge": "Teks besar",
+    "textXLarge": "Teks lebih besar",
+    "highContrast": "Kontras tinggi",
+    "switchLanguage": "English"
   }
 }
