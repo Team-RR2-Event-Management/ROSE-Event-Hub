@@ -39,7 +39,7 @@ vi.mock("@/lib/promotion/sync", () => ({ syncPromotionStatus: vi.fn() }))
 
 const { eventSchema } = await import("@/lib/events/schema")
 const { setAutoOffer } = await import("@/lib/events/actions")
-const { sendOwedOfferEmails } = await import("@/lib/waitlist/auto-offers")
+const { sendOwedOfferEmails, sendOfferEmailOnce } = await import("@/lib/waitlist/auto-offers")
 
 const EVENT = "11111111-1111-4111-8111-111111111111"
 
@@ -99,9 +99,26 @@ describe("setAutoOffer", () => {
   })
 })
 
+/**
+ * Makes the fake database answer by function name: owed_offer_bookings returns `ids`, and
+ * claim_offer_email answers from `claims` (true by default: this caller won the claim).
+ */
+function owed(ids: string[], claims: Record<string, boolean | "error"> = {}) {
+  rpc.mockImplementation(async (name: string, args?: { p_booking_id?: string }) => {
+    if (name === "owed_offer_bookings") return { data: ids, error: null }
+    if (name === "claim_offer_email") {
+      const claim = claims[args?.p_booking_id ?? ""] ?? true
+      return claim === "error"
+        ? { data: null, error: { code: "PGRST202" } }
+        : { data: claim, error: null }
+    }
+    return { data: null, error: null }
+  })
+}
+
 describe("sendOwedOfferEmails", () => {
   it("AUTO-EM-01 sends one offer email per owed offer", async () => {
-    rpc.mockResolvedValue({ data: ["b1", "b2"], error: null })
+    owed(["b1", "b2"])
     expect(await sendOwedOfferEmails(EVENT)).toBe(2)
     expect(rpc).toHaveBeenCalledWith("owed_offer_bookings", { p_event_id: EVENT })
     expect(sendBookingEmail).toHaveBeenCalledTimes(2)
@@ -110,9 +127,9 @@ describe("sendOwedOfferEmails", () => {
   // Review Focus 1: two cancellations close together both ask for the owed emails. The first
   // sends and logs it, so the second finds nothing owed and sends nothing.
   it("AUTO-EM-02 called twice, an offer is emailed once", async () => {
-    rpc.mockResolvedValueOnce({ data: ["b1"], error: null })
-    rpc.mockResolvedValueOnce({ data: [], error: null })
+    owed(["b1"])
     await sendOwedOfferEmails(EVENT)
+    owed([])
     await sendOwedOfferEmails(EVENT)
     expect(sendBookingEmail).toHaveBeenCalledTimes(1)
   })
@@ -129,5 +146,38 @@ describe("sendOwedOfferEmails", () => {
     expect(await sendOwedOfferEmails(EVENT)).toBe(0)
     rpc.mockRejectedValue(new Error("network"))
     expect(await sendOwedOfferEmails(EVENT)).toBe(0)
+  })
+})
+
+// Master-session minor (26 Nov 2026): the app and the send-reminders Edge Function could send
+// the same owed offer at the same instant. Every offer email is now claimed first with the
+// database function claim_offer_email(), and only the caller that wins the claim sends.
+// How it's faked: the same rpc stub, answering the claim per booking.
+describe("the offer email claim", () => {
+  // The Edge Function (or a second cancel) already claimed b1 a moment ago: the app sends
+  // only b2, so nobody gets the same offer twice.
+  it("AUTO-EM-05 an offer claimed by another sender isn't emailed again", async () => {
+    owed(["b1", "b2"], { b1: false })
+    expect(await sendOwedOfferEmails(EVENT)).toBe(1)
+    expect(rpc).toHaveBeenCalledWith("claim_offer_email", { p_booking_id: "b1" })
+    expect(sendBookingEmail).toHaveBeenCalledTimes(1)
+    expect(sendBookingEmail).toHaveBeenCalledWith("b2", "waitlist_offer")
+  })
+
+  // If the claim can't be checked (e.g. the migration hasn't been run yet), the email still
+  // goes: a rare double email is better than a woman never hearing about her place.
+  it("AUTO-EM-06 a failed claim check still sends the email", async () => {
+    owed(["b1"], { b1: "error" })
+    expect(await sendOwedOfferEmails(EVENT)).toBe(1)
+  })
+
+  // The staff "Offer" button's email goes through the same claim, so the 15-minute run can't
+  // send it a second time while the app is sending it.
+  it("AUTO-EM-07 sendOfferEmailOnce claims first, and sends only when it wins", async () => {
+    owed([], { b1: true, b2: false })
+    expect(await sendOfferEmailOnce("b1")).toBe(true)
+    expect(await sendOfferEmailOnce("b2")).toBe(false)
+    expect(sendBookingEmail).toHaveBeenCalledTimes(1)
+    expect(sendBookingEmail).toHaveBeenCalledWith("b1", "waitlist_offer")
   })
 })

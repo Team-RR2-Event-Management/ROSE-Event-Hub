@@ -17,6 +17,14 @@
  * function owed_offer_bookings decides). Once an email is sent it's logged, so asking twice
  * never emails an offer twice.
  *
+ * The claim (26 Nov 2026, a review minor): logging happens after sending, so two senders
+ * asking at the very same moment (the app and the Edge Function, or two cancellations) could
+ * both see an offer as owed. So every offer email is claimed first with the database function
+ * claim_offer_email() (migration 20261126000400), which lets only one caller win; the Edge
+ * Function claims the same way. sendOfferEmailOnce() below is that "claim, then send" step, and
+ * the staff "Offer" button (lib/waitlist/actions.ts) uses it too. A claim runs out after 10
+ * minutes, so if a send stops before anything is logged, the 15-minute run can still send it.
+ *
  * Rules: server only (admin client: owed_offer_bookings can only be called with the secret
  * key). Never throws, and logs only error codes or class names.
  */
@@ -45,12 +53,37 @@ export async function sendOwedOfferEmails(eventId: string | null): Promise<numbe
     }
     let sent = 0
     // One at a time: there are rarely more than a few, and each is logged before the next.
+    // Each is claimed first, so an offer another sender is emailing right now is skipped.
     for (const bookingId of (data as string[] | null) ?? []) {
-      if ((await sendBookingEmail(bookingId, "waitlist_offer")) === "sent") sent++
+      if (await sendOfferEmailOnce(bookingId)) sent++
     }
     return sent
   } catch (err) {
     console.warn("sendOwedOfferEmails failed:", err instanceof Error ? err.name : "unknown")
     return 0
   }
+}
+
+/**
+ * Claims one offer's email, then sends it if this caller won the claim (see the file header).
+ *
+ * Why it sends anyway when the claim can't be checked: the claim only guards against a rare
+ * double email, while a missing offer email would cost a woman her place (the offer lapses
+ * after 24 hours). So a failed check (for example, the migration not run yet) behaves as before
+ * the claim existed: it sends.
+ *
+ * @param bookingId - the booking that holds the open offer
+ * @returns true if the email was sent; false if another sender had claimed it, the offer isn't
+ *   open any more, or the send failed (sendBookingEmail logs that as "failed" for staff)
+ * @throws only if the database client itself throws (callers wrap it; sendOwedOfferEmails does)
+ */
+export async function sendOfferEmailOnce(bookingId: string): Promise<boolean> {
+  const { data: claimed, error } = await createAdminClient().rpc("claim_offer_email", {
+    p_booking_id: bookingId,
+  })
+  if (error) console.warn("claim_offer_email failed:", error.code)
+  // false means another caller claimed this offer (or it's no longer an open offer): send
+  // nothing. true, or no answer because the check failed, means send.
+  else if (claimed === false) return false
+  return (await sendBookingEmail(bookingId, "waitlist_offer")) === "sent"
 }
