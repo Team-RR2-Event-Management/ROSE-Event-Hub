@@ -66,10 +66,19 @@ test.describe("automatic offers, real database", () => {
           capacity: 1,
           closed_by_staff: opts.closedA ?? false,
         },
-        { event_id: event.id, starts_at: start("10:00"), ends_at: start("10:30"), capacity: 1 },
+        // closed_by_staff is given here too: in a multi-row insert, Supabase sends a column one
+        // row leaves out as null (not its default), and this column can't be null.
+        {
+          event_id: event.id,
+          starts_at: start("10:00"),
+          ends_at: start("10:30"),
+          capacity: 1,
+          closed_by_staff: false,
+        },
       ])
       .select("id, starts_at")
       .order("starts_at")
+    if (!slots) throw new Error("seeding the times failed")
     const slot = { A: slots![0].id, B: slots![1].id }
     const add = async (fields: Record<string, unknown>) => {
       const { data } = await db

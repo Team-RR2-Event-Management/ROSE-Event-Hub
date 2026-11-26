@@ -206,6 +206,8 @@ export type Database = {
       }
       events: {
         Row: {
+          auto_offer: boolean
+          cancelled_at: string | null
           capacity: number
           created_at: string
           created_by: string | null
@@ -216,8 +218,6 @@ export type Database = {
           notified_status: string | null
           postcode: string | null
           promotion_status: string
-          auto_offer: boolean
-          cancelled_at: string | null
           purged_at: string | null
           status: string
           title: string
@@ -226,6 +226,8 @@ export type Database = {
           waitlist_enabled: boolean
         }
         Insert: {
+          auto_offer?: boolean
+          cancelled_at?: string | null
           capacity: number
           created_at?: string
           created_by?: string | null
@@ -236,8 +238,6 @@ export type Database = {
           notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
-          auto_offer?: boolean
-          cancelled_at?: string | null
           purged_at?: string | null
           status?: string
           title: string
@@ -246,6 +246,8 @@ export type Database = {
           waitlist_enabled?: boolean
         }
         Update: {
+          auto_offer?: boolean
+          cancelled_at?: string | null
           capacity?: number
           created_at?: string
           created_by?: string | null
@@ -256,8 +258,6 @@ export type Database = {
           notified_status?: string | null
           postcode?: string | null
           promotion_status?: string
-          auto_offer?: boolean
-          cancelled_at?: string | null
           purged_at?: string | null
           status?: string
           title?: string
@@ -444,6 +444,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_offer_event: { Args: { p_event_id: string }; Returns: number }
       book_slot: {
         Args: {
           p_email: string
@@ -462,20 +463,6 @@ export type Database = {
         }[]
       }
       cancel_booking: { Args: { p_booking_id: string }; Returns: string }
-      expire_offers: { Args: never; Returns: number }
-      lookup_booking: {
-        Args: { p_email: string; p_reference: string }
-        Returns: {
-          booking_id: string
-          ends_at: string
-          event_title: string
-          first_name: string
-          location: string
-          starts_at: string
-          status: string
-        }[]
-      }
-      auto_offer_event: { Args: { p_event_id: string }; Returns: number }
       cancel_event: { Args: { p_event_id: string }; Returns: string[] }
       copy_event: {
         Args: { p_created_by: string; p_event_id: string; p_new_date: string }
@@ -495,6 +482,19 @@ export type Database = {
           p_waitlist_enabled: boolean
         }
         Returns: string[]
+      }
+      expire_offers: { Args: never; Returns: number }
+      lookup_booking: {
+        Args: { p_email: string; p_reference: string }
+        Returns: {
+          booking_id: string
+          ends_at: string
+          event_title: string
+          first_name: string
+          location: string
+          starts_at: string
+          status: string
+        }[]
       }
       lookup_booking_limited: {
         Args: { p_email: string; p_reference: string }
@@ -518,7 +518,7 @@ export type Database = {
         Args: { p_event_id: string }
         Returns: {
           current_status: string
-          previous_status: string | null
+          previous_status: string
         }[]
       }
       use_action_token: { Args: { p_token_hash: string }; Returns: string }
