@@ -4,7 +4,8 @@
 // so the team can move around without typing addresses).
 //
 // The rule (agreed with Siraj, 24 Nov):
-// - everyone sees Home, Manage my booking (added 25 Nov, W4-1), Staff sign in and Leader sign in;
+// - everyone sees Home, Manage my booking (added 25 Nov, W4-1), About the screening (added
+//   26 Nov, W5-1), Staff sign in and Leader sign in;
 // - signed-in staff also see the staff pages;
 // - signed-in leaders also see their own page.
 // Showing a link is only a convenience, never the security: every staff and leader page still
@@ -31,6 +32,10 @@ export type SiteMenuKey =
   | "myStats"
   // W4-1 (25 Nov): "Manage my booking", where a woman finds and cancels her booking.
   | "manageBooking"
+  // W5-1 (26 Nov): "About the screening", the public page describing the test. The on-the-day
+  // guide isn't in the menu: it is linked from that page, the event page and the confirmation,
+  // which keeps the menu short on a phone.
+  | "screening"
 
 /** One group of links, with an optional heading key (SiteMenu.staffHeading / leaderHeading). */
 export type SiteMenuSection = {
@@ -56,6 +61,8 @@ export function siteMenuSections(role: SiteRole): SiteMenuSection[] {
       items: [
         { key: "home", href: "/" },
         { key: "manageBooking", href: "/manage" },
+        // W5-1 (26 Nov): open to everyone, like the event pages it explains.
+        { key: "screening", href: "/screening" },
       ],
     },
     {

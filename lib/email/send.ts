@@ -31,7 +31,9 @@ export type EmailTemplate =
 /**
  * Every value of messages.template: the app's emails plus the two reminders, which the
  * send-reminders Edge Function normally sends and staff can resend from the app, plus the three
- * leader status emails (S3-3), one per status the leader is told about.
+ * leader status emails (S3-3), one per status the leader is told about, plus (26 Nov 2026, S2-4)
+ * "limit_hit": the staff email sent when every upcoming time of an event is full. Like the leader
+ * emails it has no booking, and is logged with the event and the staff member's profile instead.
  */
 export type MessageTemplate =
   | EmailTemplate
@@ -40,6 +42,7 @@ export type MessageTemplate =
   | "promotion_keep"
   | "promotion_hold"
   | "promotion_full"
+  | "limit_hit"
 
 /**
  * Optional links on a log row, used only by leader status emails (migration 20261124000000).

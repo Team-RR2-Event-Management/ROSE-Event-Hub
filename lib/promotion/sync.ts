@@ -12,7 +12,11 @@
  *      (previous is null), or no change;
  *   3. otherwise reads the event and its linked leaders and hands them to sendPromotionEmails,
  *      unless a newer sync has already changed the stored status (its email is then the one
- *      that counts).
+ *      that counts);
+ *   4. (26 Nov 2026, S2-4 "limit hit" alert) when the new status is "full", also reads the staff
+ *      accounts and hands them to sendLimitHitEmails, so staff hear the moment an event's last
+ *      time with places fills (at most once per event per 24 hours). Leaders and staff are told
+ *      independently: a failure on one side never stops the other.
  *
  * Where it fits: called from lib/booking/actions.ts, lib/leaders/book-for-someone.ts,
  * lib/action-links/actions.ts, lib/events/actions.ts and lib/promotion/actions.ts.
@@ -22,11 +26,13 @@
  *     sync_promotion_status, and needed to read leaders' emails;
  *   - it never throws, because the booking or staff change has already succeeded; failures are
  *     logged by error code only (no personal data);
- *   - it reads only the event's id, title and date and the leaders' profile id and email.
+ *   - it reads only the event's id, title and date, and the leaders' and staff members'
+ *     profile id and email.
  */
 import "server-only"
 
-import { sendPromotionEmails } from "@/lib/email/promotion-emails"
+import { sendPromotionEmails, type StatusEmailEvent } from "@/lib/email/promotion-emails"
+import { sendLimitHitEmails } from "@/lib/email/staff-alert-emails"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 import type { EffectiveStatus } from "./status"
@@ -82,22 +88,107 @@ export async function syncPromotionStatus(eventId: string): Promise<void> {
     // a slow send could deliver a stale "Full" after the newer "Keep promoting".
     if (event.notified_status !== row.current_status) return
 
-    // 4. The linked leaders' profile ids and emails. "leader:profiles!event_leaders_leader_id_fkey"
-    //    follows the link's leader_id to the leader's profile and calls it "leader".
-    const { data: links, error: linksError } = await admin
+    // 4. Tell the two groups side by side. The database CHECK allows only keep, hold and full,
+    //    so the cast is safe. Each branch catches and logs its own failures (see below), so
+    //    Promise.all here never rejects, and a broken leader read can't stop the staff email,
+    //    nor the other way round.
+    const status = row.current_status as EffectiveStatus
+    const emailEvent: StatusEmailEvent = {
+      id: event.id,
+      title: event.title,
+      eventDate: event.event_date,
+    }
+    await Promise.all([
+      notifyLeaders(admin, emailEvent, status),
+      // Staff are emailed only when the event has just become Full (S2-4). A change to keep or
+      // hold is either the staff's own toggle or places freeing up, which staff don't need
+      // emailing about.
+      status === "full" ? notifyStaff(admin, emailEvent) : Promise.resolve(),
+    ])
+  } catch (err) {
+    // Network failures throw instead of returning an error; they're logged the same way.
+    logSyncFailure(err)
+  }
+}
+
+/** The shortest gap between two staff "every time is full" emails for one event: 24 hours. */
+const STAFF_EMAIL_GAP_MS = 24 * 60 * 60 * 1000
+
+/** The secret-key client's type, so the helpers below can take the one syncPromotionStatus made. */
+type AdminClient = ReturnType<typeof createAdminClient>
+
+/**
+ * Emails the event's linked leaders about the new status (S3-3). Split out of
+ * syncPromotionStatus on 26 Nov 2026 so it runs side by side with notifyStaff.
+ *
+ * @param admin - the secret-key client (needed to read leaders' emails)
+ * @param event - the event's id, title and date
+ * @param status - the status leaders now see
+ * @returns nothing. Never throws: a failed read or send is logged by code and skipped.
+ */
+async function notifyLeaders(
+  admin: AdminClient,
+  event: StatusEmailEvent,
+  status: EffectiveStatus,
+): Promise<void> {
+  try {
+    // The linked leaders' profile ids and emails. "leader:profiles!event_leaders_leader_id_fkey"
+    // follows the link's leader_id to the leader's profile and calls it "leader".
+    const { data: links, error } = await admin
       .from("event_leaders")
       .select("leader:profiles!event_leaders_leader_id_fkey(id, email)")
-      .eq("event_id", eventId)
-    if (linksError || !links) return logSyncFailure(linksError)
-
-    // 5. Email them. The database CHECK allows only keep, hold and full, so the cast is safe.
+      .eq("event_id", event.id)
+    if (error || !links) return logSyncFailure(error)
     await sendPromotionEmails(
-      { id: event.id, title: event.title, eventDate: event.event_date },
-      row.current_status as EffectiveStatus,
+      event,
+      status,
       links.map((link) => ({ id: link.leader.id, email: link.leader.email })),
     )
   } catch (err) {
-    // Network failures throw instead of returning an error; they're logged the same way.
+    // A network failure throws instead of returning an error; it's logged the same way.
+    logSyncFailure(err)
+  }
+}
+
+/**
+ * Emails every staff account that the event's times are all full (S2-4, 26 Nov 2026).
+ *
+ * Who counts as staff: profiles with role 'staff', the same column the database's is_staff()
+ * check reads. Only each account's id (for the email log) and email are read. The secret-key
+ * client is needed because this runs inside after(), where the person who made the booking may
+ * be signed out (or a leader), and RLS would hide other people's profiles from them.
+ *
+ * @param admin - the secret-key client
+ * @param event - the event's id, title and date
+ * @returns nothing. Never throws: a failed read or send is logged by code and skipped.
+ */
+async function notifyStaff(admin: AdminClient, event: StatusEmailEvent): Promise<void> {
+  try {
+    // At most one staff email per event per day (final-review fix, 26 Nov 2026). On a busy event
+    // with a waiting list, every cancel (status keep) followed by an offer that refills the place
+    // (full again) is a real change, and would email every staff member each time, often about
+    // their own action. So: if a "limit_hit" email for this event was logged in the last 24
+    // hours, send nothing. The Full-times alert on the Notifications tab still shows the state.
+    // Counted from the email log (messages.event_id, indexed), so no new column is needed.
+    // limit(1): one row is enough to know.
+    const since = new Date(Date.now() - STAFF_EMAIL_GAP_MS).toISOString()
+    const { data: recent, error: recentError } = await admin
+      .from("messages")
+      .select("id")
+      .eq("template", "limit_hit")
+      .eq("event_id", event.id)
+      .gte("created_at", since)
+      .limit(1)
+    if (recentError || !recent) return logSyncFailure(recentError)
+    if (recent.length > 0) return
+
+    const { data: staff, error } = await admin
+      .from("profiles")
+      .select("id, email")
+      .eq("role", "staff")
+    if (error || !staff) return logSyncFailure(error)
+    await sendLimitHitEmails(event, staff)
+  } catch (err) {
     logSyncFailure(err)
   }
 }
