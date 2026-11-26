@@ -47,4 +47,25 @@ describe("BookingConfirmation", () => {
       "/en/on-the-day",
     )
   })
+
+  // Frontend PR 3 (26 Nov 2026, final review): the tick (booked) and the clock (waiting list)
+  // take their green or amber colour from the Alert's own icon rule, which replaces the Alert's
+  // default "icons take the text colour". A colour class on the icon itself lost to that rule,
+  // so both icons showed near-black.
+  it("POLISH-CONF-01 the icon colour overrides the Alert's default icon colour", () => {
+    const { container, rerender } = render(
+      <BookingConfirmation
+        result={{ status: "booked", reference: "ABC234", waitlistPosition: null }}
+      />,
+    )
+    const alertClass = () => container.querySelector('[data-slot="alert"]')?.getAttribute("class")
+    expect(alertClass()).toContain("*:[svg]:text-status-open-fg")
+    expect(alertClass()).not.toContain("*:[svg]:text-current")
+    rerender(
+      <BookingConfirmation
+        result={{ status: "waitlisted", reference: "ABC234", waitlistPosition: 2 }}
+      />,
+    )
+    expect(alertClass()).toContain("*:[svg]:text-status-attention-fg")
+  })
 })

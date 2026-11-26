@@ -111,7 +111,11 @@ export function ShareKit({
   return (
     <div className="flex flex-col gap-4">
       {/* Language switch. aria-pressed tells screen readers which language is on. */}
-      <div className="flex items-center gap-2" role="group" aria-label={t("languageLabel")}>
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={t("languageLabel")}
+      >
         {(["en", "ms"] as const).map((code) => (
           <Button
             key={code}
@@ -136,7 +140,9 @@ export function ShareKit({
       {/* Personal link with Copy. Read-only, so it can be selected but not changed. */}
       <div className="flex flex-col gap-2">
         <Label htmlFor={linkId}>{t("linkLabel")}</Label>
-        <div className="flex gap-2">
+        {/* The link and its Copy button: side by side from sm (640px) up, stacked on a phone, so
+            the button never squeezes the link to nothing (frontend PR 3, 26 Nov 2026). */}
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input id={linkId} ref={linkInput} readOnly value={link} className="font-mono text-xs" />
           <Button type="button" variant="outline" onClick={copyLink}>
             {t("copy")}

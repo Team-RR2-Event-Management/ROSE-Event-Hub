@@ -114,7 +114,9 @@ export function SlotActions({
             <p id={questionId} className="text-sm font-medium">
               {t("confirmDelete", { time })}
             </p>
-            <div className="flex gap-2">
+            {/* flex-wrap (frontend PR 3, 26 Nov 2026): on a phone card or with the longer Malay
+                words, the two buttons go onto two lines instead of being cut off. */}
+            <div className="flex flex-wrap gap-2">
               <ConfirmDeleteButton />
               <Button
                 type="button"

@@ -69,9 +69,13 @@ function BackHome({ label }: { label: string }) {
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     // aria-labelledby names the section after its heading, so screen readers can list it as a
-    // landmark ("How it works, region") and jump to it.
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-xl font-semibold">
+    // landmark ("How it works, region") and jump to it. Each part is a bordered card (frontend
+    // PR 3, 26 Nov 2026), so the page reads as a short stack of steps on a phone.
+    <section
+      aria-labelledby={id}
+      className="bg-card flex flex-col gap-2 rounded-xl border p-4 md:p-6"
+    >
+      <h2 id={id} className="text-lg font-semibold text-balance">
         {title}
       </h2>
       {children}

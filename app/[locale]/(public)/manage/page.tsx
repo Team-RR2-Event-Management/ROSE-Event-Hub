@@ -17,6 +17,7 @@ import { io } from "next/cache"
 import { Suspense } from "react"
 
 import { ManageBooking } from "@/components/manage-booking/manage-booking"
+import { PageShell } from "@/components/ui/page-shell"
 import { pageServedAt } from "@/lib/booking/bot-check"
 
 /** Keep the page out of search engines: it's a private tool, not something to search for. */
@@ -32,16 +33,18 @@ export const metadata: Metadata = {
 export default async function ManageBookingPage({ params }: PageProps<"/[locale]/manage">) {
   const t = await getTranslations("ManageBooking")
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-4 sm:p-6">
-      {/* Heading and what the page is for */}
-      <section className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </section>
-      {/* The steps (lookup form, booking, result) */}
-      <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
-        <ManageBookingSteps params={params} />
-      </Suspense>
+    <main className="flex w-full flex-1 flex-col">
+      {/* Heading and what the page is for: the shared page frame (frontend PR 3, 26 Nov 2026)
+          holds the <h1> and the intro line. */}
+      <PageShell title={t("title")} intro={<p>{t("intro")}</p>}>
+        {/* The steps (lookup form, booking, result), in one card, so each step appears in the
+            same place as the one before it. */}
+        <div className="bg-card rounded-xl border p-4 md:p-6">
+          <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
+            <ManageBookingSteps params={params} />
+          </Suspense>
+        </div>
+      </PageShell>
     </main>
   )
 }

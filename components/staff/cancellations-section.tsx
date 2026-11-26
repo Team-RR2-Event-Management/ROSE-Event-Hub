@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl"
 
 import { formatDateTime, formatSlotRange } from "@/lib/events/time"
 import type { CancellationRow } from "@/lib/cancellations/queries"
+import { sectionCardClasses } from "@/components/ui/section-card"
 
 /**
  * @param locale - the page's language, for times
@@ -32,10 +33,12 @@ export function CancellationsSection({
   if (rows.length === 0) return null
 
   return (
+    // A card, like the event page's other sections (frontend PR 3, 26 Nov 2026); the shared
+    // classes keep scroll-mt-4 for the links that scroll to it.
     <section
       id="cancellations"
       aria-labelledby="cancellations-heading"
-      className="flex scroll-mt-4 flex-col gap-3"
+      className={sectionCardClasses}
     >
       <h2 id="cancellations-heading" className="text-xl font-semibold">
         {t("title")}

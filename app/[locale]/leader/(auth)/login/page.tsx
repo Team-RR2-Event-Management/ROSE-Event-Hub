@@ -20,7 +20,8 @@ export default async function LeaderLoginPage({ params }: PageProps<"/[locale]/l
   const { locale } = await params
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room for the cards on a small screen.
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-6 md:px-6">
       {/* Login card */}
       <LeaderLoginForm locale={locale} />
 

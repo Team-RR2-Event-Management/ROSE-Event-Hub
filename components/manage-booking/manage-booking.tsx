@@ -260,7 +260,8 @@ function BookingCard({
       <p className="text-lg font-medium">{booking.eventTitle}</p>
 
       {/* Booking details, as a description list so screen readers pair each label and value. */}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      {/* The labels are in the secondary text colour, as on the event page (frontend PR 3). */}
+      <dl className="[&_dt]:text-muted-foreground grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {booking.firstName && (
           <>
             <dt className="font-medium">{t("nameLabel")}</dt>
@@ -443,7 +444,9 @@ function CancelSection({
           <input type="hidden" name="reference" value={reference} />
           <input type="hidden" name="email" value={email} />
           <BotCheckFields startedAt={startedAt} />
-          <div className="flex gap-3">
+          {/* flex-wrap (frontend PR 3): the two buttons drop onto two lines on a narrow phone or
+              with the longer Malay words, instead of being cut off. */}
+          <div className="flex flex-wrap gap-3">
             {/* Disabled while sending, so a double click can't send twice. */}
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? t("working") : t("yes")}

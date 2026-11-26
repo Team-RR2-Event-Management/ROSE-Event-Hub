@@ -72,7 +72,7 @@ export async function SignupList({ locale, signups }: { locale: Locale; signups:
           <h2 className="text-lg font-semibold">
             {group.title} · {formatEventDate(group.date, locale)}
           </h2>
-          <ul className="flex flex-col divide-y rounded-md border">
+          <ul className="bg-card flex flex-col divide-y rounded-xl border">
             {group.rows.map((signup) => (
               <li key={signup.id}>
                 {/* The whole row is one link to her booking page. */}
@@ -117,7 +117,7 @@ export async function SignupDetail({ locale, signup }: { locale: Locale; signup:
 
       {/* The booking's details as a description list: screen readers announce each label with
           its value. */}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      <dl className="[&_dt]:text-muted-foreground grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
         <dt className="font-medium">{t("detail.event")}</dt>
         <dd>{signup.eventTitle}</dd>
         <dt className="font-medium">{t("detail.date")}</dt>

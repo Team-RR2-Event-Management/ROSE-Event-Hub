@@ -41,8 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    // Each part is a bordered card (frontend PR 3, 26 Nov 2026), like the screening pages.
+    <section className="bg-card flex flex-col gap-2 rounded-xl border p-4 md:p-6">
+      <h2 className="text-lg font-semibold text-balance">{title}</h2>
       {children}
     </section>
   )
