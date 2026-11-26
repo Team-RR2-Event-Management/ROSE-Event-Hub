@@ -192,7 +192,9 @@
     "whenLabel": "Bila",
     "whereLabel": "Di mana",
     "backToEvents": "Semua acara",
-    "loading": "Memuatkan…"
+    "loading": "Memuatkan…",
+    "screeningLink": "Tentang saringan",
+    "onTheDayLink": "Apa yang dijangka pada hari tersebut"
   },
   "BookingForm": {
     "slotLegend": "Pilih masa",
@@ -221,7 +223,8 @@
       "invalid_input": "Sila semak nama, e-mel dan masa yang dipilih.",
       "bot_check": "Maaf, kami tidak dapat menerima borang itu. Sila tunggu beberapa saat dan cuba lagi.",
       "server_error": "Ada masalah. Sila cuba lagi."
-    }
+    },
+    "onTheDayLink": "Apa yang dijangka pada hari tersebut"
   },
   "PublicError": {
     "title": "Berlaku masalah di pihak kami",
@@ -261,6 +264,12 @@
       "subject": "Tempahan anda telah dibatalkan: {event}",
       "heading": "Tempahan anda telah dibatalkan",
       "body": "Tempat anda di {event} telah dibatalkan. Anda boleh menempah semula di laman web kami jika anda berubah fikiran."
+    },
+    "limitHit": {
+      "title": "Semua masa sudah penuh",
+      "intro": "Semua masa akan datang untuk {event} pada {date} kini sudah penuh.",
+      "body": "Jika anda boleh menjalankan lebih banyak saringan, tambah satu masa. Jika tidak, tawarkan tempat daripada senarai menunggu apabila ada yang membatalkan.",
+      "button": "Buka acara"
     },
     "promotion": {
       "intro": "Ada makluman baharu untuk {event} pada {date}.",
@@ -645,7 +654,8 @@
     "myEvents": "Acara saya",
     "mySignups": "Pendaftaran saya",
     "myStats": "Statistik saya",
-    "manageBooking": "Urus tempahan saya"
+    "manageBooking": "Urus tempahan saya",
+    "screening": "Tentang saringan"
   },
   "Promotion": {
     "heading": "Promosi",
@@ -746,5 +756,71 @@
     },
     "another": "Cari tempahan lain",
     "confirmationLink": "Perlu membatalkan? Urus tempahan saya"
+  },
+  "Screening": {
+    "title": "Tentang saringan",
+    "intro": "ROSE menjalankan saringan serviks percuma untuk wanita. Ia menggunakan ujian HPV: anda mengambil sampel sendiri dengan swab, dan bukannya menjalani ujian pap smear oleh doktor atau jururawat.",
+    "how": {
+      "title": "Cara ia dijalankan",
+      "body": "ROSE menyifatkan ujian ini sebagai mudah dan tidak menyakitkan. Mengambil sampel mengambil masa kira-kira lima minit. Sampel kemudian dihantar ke makmal ROSE untuk diuji."
+    },
+    "who": {
+      "title": "Untuk siapa",
+      "intro": "Saringan ROSE adalah untuk wanita yang:",
+      "items": {
+        "age": "berusia antara 30 hingga 65 tahun",
+        "notPregnant": "tidak mengandung",
+        "noHysterectomy": "tidak pernah menjalani histerektomi (pembedahan buang rahim)",
+        "noRecentTest": "tidak pernah menjalani ujian HPV sepanjang 5 tahun yang lepas"
+      },
+      "note": "Jika anda tidak pasti sama ada ini berkaitan dengan anda, tanya pasukan ROSE di acara, atau berbincang dengan doktor atau jururawat."
+    },
+    "results": {
+      "title": "Keputusan anda",
+      "body": "Keputusan anda dihantar melalui SMS dan WhatsApp dalam tempoh tiga minggu.",
+      "followUp": "Jika keputusan anda menunjukkan HPV, pasukan Rantaian Penjagaan ROSE membantu anda mengatur rawatan susulan di klinik atau hospital berdekatan, dan memberi anda surat rujukan."
+    },
+    "onTheDayLink": "Apa yang dijangka pada hari tersebut",
+    "disclaimer": "Halaman ini ialah maklumat umum, bukan nasihat perubatan. Untuk soalan tentang kesihatan anda sendiri, berbincang dengan doktor atau jururawat.",
+    "sourcesTitle": "Sumber maklumat ini",
+    "sourceProgram": "Yayasan ROSE: Program ROSE",
+    "sourceLab": "Yayasan ROSE: Ujian DNA HPV yang Disahkan Secara Klinikal",
+    "sourceCare": "Yayasan ROSE: Rantaian Penjagaan",
+    "backHome": "Kembali ke laman utama"
+  },
+  "OnTheDay": {
+    "title": "Apa yang dijangka pada hari tersebut",
+    "intro": "Panduan ringkas untuk temu janji saringan anda.",
+    "before": {
+      "title": "Sebelum anda pergi",
+      "items": {
+        "checkTime": "Semak masa anda dalam e-mel pengesahan tempahan anda.",
+        "bring": "Bawa MyKad dan telefon bimbit anda. ROSE memerlukan kedua-duanya untuk mendaftarkan anda dan menghantar keputusan anda.",
+        "period": "ROSE meminta anda tidak menjalani ujian ketika aliran haid yang berat. Jika ini mungkin berlaku pada hari tersebut, tanya pasukan ROSE."
+      }
+    },
+    "at": {
+      "title": "Di acara",
+      "steps": {
+        "arrive": "Tiba beberapa minit sebelum masa anda.",
+        "checkIn": "Beri nama pertama dan nombor rujukan tempahan anda kepada pasukan.",
+        "register": "Pasukan akan mendaftarkan anda dan menerangkan cara mengambil sampel.",
+        "sample": "Anda mengambil sampel sendiri. Ia mengambil masa kira-kira lima minit."
+      }
+    },
+    "after": {
+      "title": "Selepas itu",
+      "body": "Keputusan anda dihantar melalui SMS dan WhatsApp dalam tempoh tiga minggu."
+    },
+    "cantCome": {
+      "title": "Jika anda tidak dapat hadir",
+      "body": "Sila batalkan tempahan anda, supaya orang dalam senarai menunggu boleh mendapat tempat anda.",
+      "link": "Urus tempahan saya"
+    },
+    "screeningLink": "Tentang saringan",
+    "disclaimer": "Halaman ini ialah maklumat umum, bukan nasihat perubatan. Untuk soalan tentang kesihatan anda sendiri, berbincang dengan doktor atau jururawat.",
+    "sourcesTitle": "Sumber maklumat ini",
+    "sourceProgram": "Yayasan ROSE: Program ROSE",
+    "backHome": "Kembali ke laman utama"
   }
 }

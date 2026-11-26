@@ -192,7 +192,9 @@
     "whenLabel": "When",
     "whereLabel": "Where",
     "backToEvents": "All events",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "screeningLink": "About the screening",
+    "onTheDayLink": "What to expect on the day"
   },
   "BookingForm": {
     "slotLegend": "Choose a time",
@@ -221,7 +223,8 @@
       "invalid_input": "Please check your name, email and chosen time.",
       "bot_check": "Sorry, we couldn't accept that. Please wait a few seconds and try again.",
       "server_error": "Something went wrong. Please try again."
-    }
+    },
+    "onTheDayLink": "What to expect on the day"
   },
   "PublicError": {
     "title": "Something went wrong on our side",
@@ -261,6 +264,12 @@
       "subject": "Your booking is cancelled: {event}",
       "heading": "Your booking is cancelled",
       "body": "Your place at {event} has been cancelled. You can book again on our website if you change your mind."
+    },
+    "limitHit": {
+      "title": "Every time is full",
+      "intro": "Every upcoming time for {event} on {date} is now full.",
+      "body": "If you can run more screenings, add a time. Otherwise, offer places from the waiting list when someone cancels.",
+      "button": "Open the event"
     },
     "promotion": {
       "intro": "There is an update for {event} on {date}.",
@@ -645,7 +654,8 @@
     "myEvents": "My events",
     "mySignups": "My signups",
     "myStats": "My stats",
-    "manageBooking": "Manage my booking"
+    "manageBooking": "Manage my booking",
+    "screening": "About the screening"
   },
   "Promotion": {
     "heading": "Promotion",
@@ -746,5 +756,71 @@
     },
     "another": "Look up another booking",
     "confirmationLink": "Need to cancel? Manage my booking"
+  },
+  "Screening": {
+    "title": "About the screening",
+    "intro": "ROSE runs free cervical screening for women. It uses an HPV test: you take a sample yourself with a swab, instead of having a Pap smear done by a doctor or nurse.",
+    "how": {
+      "title": "How it works",
+      "body": "ROSE describes the test as simple and painless. Taking the sample takes about five minutes. The sample then goes to the ROSE laboratory to be tested."
+    },
+    "who": {
+      "title": "Who it is for",
+      "intro": "ROSE's screening is for women who:",
+      "items": {
+        "age": "are aged 30 to 65",
+        "notPregnant": "are not pregnant",
+        "noHysterectomy": "have never had a hysterectomy (an operation to remove the womb)",
+        "noRecentTest": "have not had an HPV test in the last 5 years"
+      },
+      "note": "If you are not sure whether this applies to you, ask the ROSE team at the event, or talk to a doctor or nurse."
+    },
+    "results": {
+      "title": "Your result",
+      "body": "Your result is sent to you by SMS and WhatsApp within three weeks.",
+      "followUp": "If your result shows HPV, ROSE's Linkage to Care team helps you arrange follow-up care at a nearby clinic or hospital, and gives you a referral letter."
+    },
+    "onTheDayLink": "What to expect on the day",
+    "disclaimer": "This page is general information, not medical advice. For questions about your own health, talk to a doctor or nurse.",
+    "sourcesTitle": "Where this information comes from",
+    "sourceProgram": "ROSE Foundation: Program ROSE",
+    "sourceLab": "ROSE Foundation: Clinically Validated HPV DNA Test",
+    "sourceCare": "ROSE Foundation: Linkage to Care",
+    "backHome": "Back to the home page"
+  },
+  "OnTheDay": {
+    "title": "What to expect on the day",
+    "intro": "A short guide to your screening appointment.",
+    "before": {
+      "title": "Before you go",
+      "items": {
+        "checkTime": "Check your time in your booking confirmation email.",
+        "bring": "Bring your MyKad and your mobile phone. ROSE needs both to register you and to send you your result.",
+        "period": "ROSE asks that you don't take the test during heavy menstrual bleeding. If this might affect you on the day, ask the ROSE team."
+      }
+    },
+    "at": {
+      "title": "At the event",
+      "steps": {
+        "arrive": "Arrive a few minutes before your time.",
+        "checkIn": "Give the team your first name and your booking reference.",
+        "register": "The team registers you and explains how to take the sample.",
+        "sample": "You take the sample yourself. It takes about five minutes."
+      }
+    },
+    "after": {
+      "title": "Afterwards",
+      "body": "Your result is sent to you by SMS and WhatsApp within three weeks."
+    },
+    "cantCome": {
+      "title": "If you can't come",
+      "body": "Please cancel your booking, so that someone on the waiting list can have your place.",
+      "link": "Manage my booking"
+    },
+    "screeningLink": "About the screening",
+    "disclaimer": "This page is general information, not medical advice. For questions about your own health, talk to a doctor or nurse.",
+    "sourcesTitle": "Where this information comes from",
+    "sourceProgram": "ROSE Foundation: Program ROSE",
+    "backHome": "Back to the home page"
   }
 }

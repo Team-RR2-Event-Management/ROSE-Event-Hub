@@ -25,16 +25,18 @@ Get the keys from the Supabase dashboard (Project Settings → API Keys) and put
 
 ## Scripts
 
-| Command                                   | What it does                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------- |
-| `npm run dev`                             | Development server                                                              |
-| `npm run build` / `npm start`             | Production build and server                                                     |
-| `npm run lint`                            | ESLint                                                                          |
-| `npm run format` / `npm run format:check` | Format with Prettier, or check that files are formatted                         |
-| `npm run typecheck`                       | Generates Next.js route types, then runs `tsc`                                  |
-| `npm test`                                | Unit tests (Vitest, `tests/unit`)                                               |
-| `npm run test:e2e`                        | Browser tests (Playwright, `tests/e2e`). Builds and starts the app on port 3100 |
-| `npm run db:types`                        | Regenerates `lib/supabase/database.types.ts` from the linked Supabase project   |
+| Command                                   | What it does                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run dev`                             | Development server                                                                         |
+| `npm run build` / `npm start`             | Production build and server                                                                |
+| `npm run lint`                            | ESLint                                                                                     |
+| `npm run format` / `npm run format:check` | Format with Prettier, or check that files are formatted                                    |
+| `npm run typecheck`                       | Generates Next.js route types, then runs `tsc`                                             |
+| `npm test`                                | Unit tests (Vitest, `tests/unit`)                                                          |
+| `npm run test:e2e`                        | Browser tests (Playwright, `tests/e2e`). Builds and starts the app on port 3100            |
+| `npm run db:types`                        | Regenerates `lib/supabase/database.types.ts` from the linked Supabase project              |
+| `npm run seed`                            | Replaces the test seed data (`[Seed] ` events, seed leaders, ~40 bookings); no emails sent |
+| `npm run seed:clear`                      | Removes the test seed data and nothing else                                                |
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, type check, unit tests, build and browser tests on every pull request.
 

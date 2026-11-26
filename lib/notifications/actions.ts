@@ -61,10 +61,13 @@ export type ResendState = { outcome: ResendOutcome | null }
  * (promotion_keep, promotion_hold, promotion_full; 24 Nov 2026, S3-3) are left out on purpose:
  * they have no booking, never appear in the failed list (it inner-joins bookings), and a stale
  * status email would mislead (design 5.7). knownTemplate() returns null for them.
+ * The staff "every time is full" email (limit_hit; 26 Nov 2026, S2-4) is left out for the same
+ * reasons: it has no booking, and the Full-times alert on the Notifications tab already shows
+ * staff the same news for as long as it is true.
  */
 type ResendableTemplate = Exclude<
   MessageTemplate,
-  "promotion_keep" | "promotion_hold" | "promotion_full"
+  "promotion_keep" | "promotion_hold" | "promotion_full" | "limit_hit"
 >
 
 /**

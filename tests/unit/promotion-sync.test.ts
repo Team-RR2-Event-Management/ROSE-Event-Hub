@@ -21,7 +21,8 @@ const from = vi.fn((table: string) => {
     single: async () => tables[table],
     maybeSingle: async () => tables[table],
   }
-  for (const method of ["select", "eq"]) {
+  // gte and limit (26 Nov) are used by the staff email's "already emailed today?" check.
+  for (const method of ["select", "eq", "gte", "limit"]) {
     builder[method] = (...args: unknown[]) => {
       steps.push([table, method, ...args])
       return builder
@@ -30,11 +31,13 @@ const from = vi.fn((table: string) => {
   return builder
 })
 const sendPromotionEmails = vi.fn(async () => 1)
+const sendLimitHitEmails = vi.fn(async () => 1)
 const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc, from }) }))
 vi.mock("@/lib/email/promotion-emails", () => ({ sendPromotionEmails }))
+vi.mock("@/lib/email/staff-alert-emails", () => ({ sendLimitHitEmails }))
 
 const { syncPromotionStatus, syncPromotionStatusForBooking } = await import("@/lib/promotion/sync")
 
@@ -44,6 +47,7 @@ beforeEach(() => {
   rpc.mockClear()
   from.mockClear()
   sendPromotionEmails.mockClear()
+  sendLimitHitEmails.mockClear()
   warn.mockClear()
   steps.length = 0
   rpcResult = { data: [], error: null }
@@ -66,6 +70,16 @@ beforeEach(() => {
       error: null,
     },
     bookings: { data: { event_id: EVENT_ID }, error: null },
+    // Staff "every time is full" emails logged for the event in the last 24 hours: none by default.
+    messages: { data: [], error: null },
+    // The staff accounts the S2-4 email goes to (role = 'staff').
+    profiles: {
+      data: [
+        { id: "s1", email: "delivered+s1@resend.dev" },
+        { id: "s2", email: null },
+      ],
+      error: null,
+    },
   }
 })
 
@@ -151,6 +165,101 @@ describe("syncPromotionStatus ordering", () => {
     expect(sendPromotionEmails).not.toHaveBeenCalled()
     const eventSelect = steps.find((step) => step[0] === "events" && step[1] === "select")
     expect(String(eventSelect?.[2])).toContain("notified_status")
+  })
+})
+
+/** S2-4 (26 Nov 2026): the staff email when an event's last time with places fills. */
+describe("syncPromotionStatus staff email", () => {
+  // The moment the event turns Full (the same rule and moment the Notifications tab's Full-times
+  // alert appears), every staff account is emailed once, with only its id and address read.
+  it("LIMIT-SYNC-01 emails every staff account when the status changes to full", async () => {
+    rpcResult = { data: [{ previous_status: "keep", current_status: "full" }], error: null }
+    await syncPromotionStatus(EVENT_ID)
+    expect(sendLimitHitEmails).toHaveBeenCalledTimes(1)
+    expect(sendLimitHitEmails).toHaveBeenCalledWith(
+      { id: EVENT_ID, title: "Klang screening", eventDate: "2026-12-05" },
+      [
+        { id: "s1", email: "delivered+s1@resend.dev" },
+        { id: "s2", email: null },
+      ],
+    )
+    expect(steps).toContainEqual(["profiles", "select", "id, email"])
+    expect(steps).toContainEqual(["profiles", "eq", "role", "staff"])
+  })
+
+  // Changes to keep or hold are leader news only: staff chose them or they mean places freed up.
+  it("LIMIT-SYNC-02 sends staff nothing for a change to keep or hold", async () => {
+    tables.events = {
+      data: {
+        id: EVENT_ID,
+        title: "Klang screening",
+        event_date: "2026-12-05",
+        notified_status: "keep",
+      },
+      error: null,
+    }
+    rpcResult = { data: [{ previous_status: "full", current_status: "keep" }], error: null }
+    await syncPromotionStatus(EVENT_ID)
+    expect(sendPromotionEmails).toHaveBeenCalledTimes(1)
+    expect(sendLimitHitEmails).not.toHaveBeenCalled()
+  })
+
+  // The two groups are told independently: a failed read of the leader links must not stop the
+  // staff email, and a failed read of the staff accounts must not stop the leader email.
+  it("LIMIT-SYNC-03 tells staff and leaders independently when one read fails", async () => {
+    rpcResult = { data: [{ previous_status: "keep", current_status: "full" }], error: null }
+    tables.event_leaders = { data: null, error: { code: "08006" } }
+    await syncPromotionStatus(EVENT_ID)
+    expect(sendLimitHitEmails).toHaveBeenCalledTimes(1)
+    expect(sendPromotionEmails).not.toHaveBeenCalled()
+
+    sendLimitHitEmails.mockClear()
+    tables.event_leaders = { data: [], error: null }
+    tables.profiles = { data: null, error: { code: "08006" } }
+    await expect(syncPromotionStatus(EVENT_ID)).resolves.toBeUndefined()
+    expect(sendPromotionEmails).toHaveBeenCalledTimes(1)
+    expect(sendLimitHitEmails).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledWith("syncPromotionStatus failed:", "08006")
+  })
+
+  // A stale "full" (a newer sync already moved the status on) emails nobody, staff included,
+  // and so does a booking that doesn't change the status (no repeat staff emails).
+  it("LIMIT-SYNC-04 sends staff nothing for a stale or unchanged full", async () => {
+    rpcResult = { data: [{ previous_status: "keep", current_status: "full" }], error: null }
+    tables.events = {
+      data: {
+        id: EVENT_ID,
+        title: "Klang screening",
+        event_date: "2026-12-05",
+        notified_status: "keep",
+      },
+      error: null,
+    }
+    await syncPromotionStatus(EVENT_ID)
+    rpcResult = { data: [{ previous_status: "full", current_status: "full" }], error: null }
+    await syncPromotionStatus(EVENT_ID)
+    expect(sendLimitHitEmails).not.toHaveBeenCalled()
+  })
+})
+
+/** Final-review fix (26 Nov 2026): no repeat staff emails while places change hands. */
+describe("syncPromotionStatus staff email, once a day", () => {
+  // On a busy event with a waiting list, each cancel (keep) and each offer that refills the
+  // place (full) is a real change. Staff are emailed at most once per event per 24 hours; the
+  // Full-times alert on the Notifications tab keeps showing the state in between.
+  it("LIMIT-SYNC-05 sends staff nothing when they were emailed about the event in the last day", async () => {
+    rpcResult = { data: [{ previous_status: "keep", current_status: "full" }], error: null }
+    tables.messages = { data: [{ id: "m1" }], error: null }
+    await syncPromotionStatus(EVENT_ID)
+    expect(sendLimitHitEmails).not.toHaveBeenCalled()
+    // Leaders are still told: the once-a-day rule is for the staff email only.
+    expect(sendPromotionEmails).toHaveBeenCalledTimes(1)
+    expect(steps).toContainEqual(["messages", "eq", "template", "limit_hit"])
+    expect(steps).toContainEqual(["messages", "eq", "event_id", EVENT_ID])
+    const since = steps.find((step) => step[0] === "messages" && step[1] === "gte")
+    expect(since?.[2]).toBe("created_at")
+    const ageMs = Date.now() - Date.parse(String(since?.[3]))
+    expect(Math.abs(ageMs - 24 * 60 * 60 * 1000)).toBeLessThan(60_000)
   })
 })
 
