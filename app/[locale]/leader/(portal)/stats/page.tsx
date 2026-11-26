@@ -32,7 +32,8 @@ export default async function MyStatsPage({ params }: PageProps<"/[locale]/leade
   const t = await getTranslations("LeaderStats")
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room for the cards on a small screen.
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="text-muted-foreground">{t("intro")}</p>
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>

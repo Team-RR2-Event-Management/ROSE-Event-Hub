@@ -99,7 +99,10 @@ export function AccessibilityControls({ labels }: { labels: AccessibilityLabels 
   ]
 
   return (
-    <div className="flex items-center gap-2">
+    // flex-wrap (frontend PR 3, 26 Nov 2026): at 150% text on a 390px phone, the three size
+    // buttons and High contrast were 27px wider than the screen and made every page scroll
+    // sideways (found by POLISH-E2E-01). Now High contrast drops onto the next line instead.
+    <div className="flex flex-wrap items-center gap-2">
       {/* Text size. role="group" with a label makes screen readers announce "Text size, group"
           before the buttons, so the short "A" labels make sense. */}
       <div role="group" aria-label={labels.textSize} className="flex items-center gap-1">

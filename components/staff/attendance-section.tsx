@@ -16,6 +16,7 @@ import { useRef, useState } from "react"
 import type { AttendanceOutcome } from "@/lib/attendance/actions"
 import type { AttendanceSlot } from "@/lib/attendance/queries"
 import { formatSlotRange } from "@/lib/events/time"
+import { sectionCardClasses } from "@/components/ui/section-card"
 
 import { AttendanceButtons } from "./attendance-buttons"
 
@@ -49,11 +50,9 @@ export function AttendanceSection({
   if (slots.length === 0) return null
 
   return (
-    <section
-      id="attendance"
-      aria-labelledby="attendance-heading"
-      className="flex scroll-mt-4 flex-col gap-4"
-    >
+    // A card, like the event page's other sections (frontend PR 3, 26 Nov 2026); the shared
+    // classes keep scroll-mt-4 for the links that scroll to it.
+    <section id="attendance" aria-labelledby="attendance-heading" className={sectionCardClasses}>
       <h2 id="attendance-heading" className="text-xl font-semibold">
         {t("title")}
       </h2>

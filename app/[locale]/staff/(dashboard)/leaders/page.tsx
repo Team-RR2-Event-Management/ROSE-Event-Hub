@@ -46,7 +46,8 @@ export default async function LeadersPage({
   const t = await getTranslations("StaffLeaders")
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room on a small screen.
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 md:px-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <LeadersContent locale={locale} searchParams={searchParams} />

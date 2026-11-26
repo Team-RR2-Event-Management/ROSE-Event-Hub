@@ -45,7 +45,8 @@ export default async function CancelEventPage({
 }: PageProps<"/[locale]/staff/events/[eventId]/cancel">) {
   const t = await getTranslations("StaffEvents")
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room on a small screen.
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-6 md:px-6">
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <ConfirmCancel params={params} searchParams={searchParams} />
       </Suspense>

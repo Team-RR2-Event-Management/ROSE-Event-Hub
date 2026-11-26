@@ -17,6 +17,7 @@ import { io } from "next/cache"
 import { Suspense } from "react"
 
 import { ActionLinkForm } from "@/components/action-link/action-link-form"
+import { pageFrame } from "@/components/ui/page-shell"
 import { getActionLink } from "@/lib/action-links/queries"
 import { formatEventDate, formatSlotRange } from "@/lib/events/time"
 
@@ -37,10 +38,14 @@ export const metadata: Metadata = {
 export default async function ActionLinkPage({ params }: PageProps<"/[locale]/a/[token]">) {
   const t = await getTranslations("ActionLink")
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-4 sm:p-6">
-      <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
-        <ActionLinkDetails params={params} />
-      </Suspense>
+    // The shared page frame (frontend PR 3, 26 Nov 2026). The heading depends on the link, so
+    // it's rendered inside the Suspense below rather than passed to PageShell.
+    <main className="flex w-full flex-1 flex-col">
+      <div className={pageFrame()}>
+        <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
+          <ActionLinkDetails params={params} />
+        </Suspense>
+      </div>
     </main>
   )
 }
@@ -64,8 +69,9 @@ async function ActionLinkDetails({
   // Unusable link: one message for every case (used, expired, unknown or malformed).
   if (!view) {
     return (
-      <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("invalidTitle")}</h1>
+      // A grey card for "this link can't be used" (frontend PR 3), like the event page's notices.
+      <section className="bg-muted flex flex-col gap-3 rounded-xl border p-4 md:p-6">
+        <h1 className="text-2xl font-semibold text-balance">{t("invalidTitle")}</h1>
         <p>{t("outcomes.invalid_or_expired")}</p>
       </section>
     )
@@ -83,8 +89,9 @@ async function ActionLinkDetails({
           : t("cancelTitle")
 
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+    // The link's action in a card (frontend PR 3); the event's details and the one button inside.
+    <section className="bg-card flex flex-col gap-4 rounded-xl border p-4 md:p-6">
+      <h1 className="text-2xl font-semibold text-balance">{title}</h1>
       {/* Which booking: the event and its time only (no name or email, as links get forwarded) */}
       <div className="flex flex-col gap-1">
         <p className="text-lg font-medium">{view.eventTitle}</p>

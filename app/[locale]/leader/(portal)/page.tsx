@@ -42,7 +42,8 @@ export default async function LeaderHomePage({ params }: PageProps<"/[locale]/le
   const t = await getTranslations("LeaderArea")
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room for the cards on a small screen.
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-6">
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <LeaderHome locale={locale} />
       </Suspense>
@@ -123,21 +124,19 @@ async function LeaderHome({ locale }: { locale: Locale }) {
         {leader.displayName ? t("welcome", { name: leader.displayName }) : t("welcomeNoName")}
       </h1>
 
-      {/* L2-1/L2-2: everyone credited to this leader (names and statuses only, never emails). */}
-      <Link
-        href="/leader/signups"
-        className={buttonVariants({ variant: "outline", className: "self-start" })}
-      >
-        {t("mySignups")}
-      </Link>
+      {/* The two shortcuts side by side in a row that wraps on a narrow phone or at large text
+          sizes (frontend PR 3, 26 Nov 2026); before, they were stacked one per line. */}
+      <div className="flex flex-wrap gap-2">
+        {/* L2-1/L2-2: everyone credited to this leader (names and statuses only, never emails). */}
+        <Link href="/leader/signups" className={buttonVariants({ variant: "outline" })}>
+          {t("mySignups")}
+        </Link>
 
-      {/* L3-1: this leader's numbers (counts only), with a chart per event. */}
-      <Link
-        href="/leader/stats"
-        className={buttonVariants({ variant: "outline", className: "self-start" })}
-      >
-        {t("myStats")}
-      </Link>
+        {/* L3-1: this leader's numbers (counts only), with a chart per event. */}
+        <Link href="/leader/stats" className={buttonVariants({ variant: "outline" })}>
+          {t("myStats")}
+        </Link>
+      </div>
 
       {/* Linked events */}
       <h2 className="text-lg font-semibold">{t("yourEvents")}</h2>

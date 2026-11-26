@@ -42,7 +42,8 @@ export default async function BookForSomeonePage({
   const t = await getTranslations("LeaderBooking")
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room for the cards on a small screen.
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6 md:px-6">
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <BookForSomeone params={params} />
       </Suspense>

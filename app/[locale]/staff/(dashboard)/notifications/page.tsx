@@ -68,7 +68,8 @@ export default async function NotificationsPage({
   const t = await getTranslations("StaffNotifications")
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6">
+    // px-4 on phones (frontend PR 3, 26 Nov 2026): more room on a small screen.
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {/* Full times first (24 Nov 2026, design 5.5): they need action before women are turned
           away. Its own Suspense, so a slow or failed read doesn't hold up the emails table. */}
