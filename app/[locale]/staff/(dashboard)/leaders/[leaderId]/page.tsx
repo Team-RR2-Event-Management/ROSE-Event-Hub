@@ -19,14 +19,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+// The two lists: a table on computers, a card per row on phones (26 Nov 2026, frontend PR 1,
+// design 7.1).
+import { ResponsiveList, type ListColumn } from "@/components/ui/responsive-list"
 import { Link } from "@/i18n/navigation"
 import { requireStaff } from "@/lib/auth/guards"
 import { formatEventDate, formatSlotRange, todayInEventZone } from "@/lib/events/time"
@@ -125,6 +120,8 @@ async function LeaderDetailContent({
     getTranslations("StaffLeaders"),
   ])
   if (!leader) notFound()
+  // The shared "More details" text for the two lists (26 Nov 2026, frontend PR 1).
+  const tTables = await getTranslations("Tables")
 
   // Only known error keys are shown, so a hand-typed ?error= can't print anything else.
   const pageError = pageErrors.find((key) => key === query.error)
@@ -182,56 +179,79 @@ async function LeaderDetailContent({
         {leader.links.length === 0 ? (
           <p className="text-muted-foreground">{t("noLinks")}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("linkColumns.event")}</TableHead>
-                  <TableHead>{t("linkColumns.date")}</TableHead>
-                  <TableHead>{t("linkColumns.status")}</TableHead>
-                  <TableHead>{t("linkColumns.refCode")}</TableHead>
-                  <TableHead>{t("linkColumns.link")}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{t("unlink")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {leader.links.map((link) => (
-                  <TableRow key={link.linkId}>
-                    <TableCell>
-                      <Link href={`/staff/events/${link.eventId}`} className="underline">
-                        {link.title}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{formatEventDate(link.eventDate, locale)}</TableCell>
-                    <TableCell>{t(`eventStatus.${link.status as EventStatus}`)}</TableCell>
-                    <TableCell className="font-mono">{link.refCode}</TableCell>
-                    <TableCell>
-                      {/* A read-only box makes the long link easy to select and copy. The
-                          visually hidden label names it for screen readers. */}
-                      <Label htmlFor={`link-${link.linkId}`} className="sr-only">
-                        {t("linkInputLabel", { event: link.title })}
-                      </Label>
-                      <Input
-                        id={`link-${link.linkId}`}
-                        readOnly
-                        className="min-w-64 font-mono text-xs"
-                        value={leaderLinkUrl(locale, link.eventId, link.refCode)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <UnlinkButton
-                        action={unlinkLeaderFromEvent.bind(null, locale, leader.id, link.linkId)}
-                        label={t("unlink")}
-                        confirmText={t("unlinkConfirm")}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          // A ResponsiveList (26 Nov 2026, frontend PR 1): on a phone each linked event is a
+          // card with the event (a link to it) as the heading, its status beside it, its date,
+          // the personal link and its code under "More details", and Unlink at the bottom.
+          <ResponsiveList
+            label={t("linksTitle")}
+            rows={leader.links}
+            rowKey={(link) => link.linkId}
+            columns={
+              [
+                {
+                  key: "event",
+                  header: t("linkColumns.event"),
+                  role: "title",
+                  cell: (link) => (
+                    <Link href={`/staff/events/${link.eventId}`} className="underline">
+                      {link.title}
+                    </Link>
+                  ),
+                },
+                {
+                  key: "date",
+                  header: t("linkColumns.date"),
+                  role: "meta",
+                  cell: (link) => formatEventDate(link.eventDate, locale),
+                },
+                {
+                  key: "status",
+                  header: t("linkColumns.status"),
+                  role: "badge",
+                  cell: (link) => t(`eventStatus.${link.status as EventStatus}`),
+                },
+                {
+                  key: "refCode",
+                  header: t("linkColumns.refCode"),
+                  role: "detail",
+                  cell: (link) => <span className="font-mono">{link.refCode}</span>,
+                },
+                {
+                  key: "link",
+                  header: t("linkColumns.link"),
+                  role: "detail",
+                  cell: (link) => (
+                    // A read-only box makes the long link easy to select and copy. aria-label
+                    // names it for screen readers. It isn't tied to a <label> by id, because the
+                    // list draws every cell twice (table and card) and an id must be unique on
+                    // the page; and it isn't wrapped in the Label component either, because that
+                    // one blocks text selection (select-none), which can stop the link being
+                    // copied on iPhones (found in the final review, 26 Nov 2026).
+                    <Input
+                      readOnly
+                      aria-label={t("linkInputLabel", { event: link.title })}
+                      className="min-w-0 font-mono text-xs md:min-w-64"
+                      value={leaderLinkUrl(locale, link.eventId, link.refCode)}
+                    />
+                  ),
+                },
+                {
+                  key: "unlink",
+                  header: t("unlink"),
+                  role: "action",
+                  hideHeader: true,
+                  cell: (link) => (
+                    <UnlinkButton
+                      action={unlinkLeaderFromEvent.bind(null, locale, leader.id, link.linkId)}
+                      label={t("unlink")}
+                      confirmText={t("unlinkConfirm")}
+                    />
+                  ),
+                },
+              ] satisfies ListColumn<(typeof leader.links)[number]>[]
+            }
+            moreDetailsLabel={tTables("moreDetails")}
+          />
         )}
       </section>
 
@@ -277,39 +297,61 @@ async function LeaderDetailContent({
         {leader.bookings.length === 0 ? (
           <p className="text-muted-foreground">{t("noBookings")}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("bookingColumns.event")}</TableHead>
-                  <TableHead>{t("bookingColumns.slot")}</TableHead>
-                  <TableHead>{t("bookingColumns.name")}</TableHead>
-                  <TableHead>{t("bookingColumns.status")}</TableHead>
-                  <TableHead>{t("bookingColumns.bookedBy")}</TableHead>
-                  <TableHead>{t("bookingColumns.created")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {leader.bookings.map((booking) => (
-                  <TableRow key={booking.id}>
-                    <TableCell>{booking.eventTitle}</TableCell>
-                    <TableCell>
-                      {booking.slotStartsAt
-                        ? formatSlotRange(booking.slotStartsAt, booking.slotEndsAt, locale)
-                        : "–"}
-                    </TableCell>
-                    {/* After the purge the name is null; say so rather than leave a blank. */}
-                    <TableCell>{booking.firstName ?? t("purgedName")}</TableCell>
-                    <TableCell>{t(`bookingStatus.${booking.status as BookingStatus}`)}</TableCell>
-                    <TableCell>
-                      {booking.bookedBy === "leader" ? t("bookedByLeader") : t("bookedBySelf")}
-                    </TableCell>
-                    <TableCell>{formatTimestampDate(booking.createdAt, locale)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          // A ResponsiveList (26 Nov 2026, frontend PR 1): on a phone each booking is a card
+          // with the woman's first name as the heading, its status beside it, the event and
+          // time as key facts, and who booked it and when under "More details". The table keeps
+          // its old column order.
+          <ResponsiveList
+            label={t("bookingsTitle")}
+            rows={leader.bookings}
+            rowKey={(booking) => booking.id}
+            columns={
+              [
+                {
+                  key: "event",
+                  header: t("bookingColumns.event"),
+                  role: "meta",
+                  cell: (booking) => booking.eventTitle,
+                },
+                {
+                  key: "slot",
+                  header: t("bookingColumns.slot"),
+                  role: "meta",
+                  cell: (booking) =>
+                    booking.slotStartsAt
+                      ? formatSlotRange(booking.slotStartsAt, booking.slotEndsAt, locale)
+                      : "–",
+                },
+                {
+                  // After the purge the name is null; say so rather than leave a blank.
+                  key: "name",
+                  header: t("bookingColumns.name"),
+                  role: "title",
+                  cell: (booking) => booking.firstName ?? t("purgedName"),
+                },
+                {
+                  key: "status",
+                  header: t("bookingColumns.status"),
+                  role: "badge",
+                  cell: (booking) => t(`bookingStatus.${booking.status as BookingStatus}`),
+                },
+                {
+                  key: "bookedBy",
+                  header: t("bookingColumns.bookedBy"),
+                  role: "detail",
+                  cell: (booking) =>
+                    booking.bookedBy === "leader" ? t("bookedByLeader") : t("bookedBySelf"),
+                },
+                {
+                  key: "created",
+                  header: t("bookingColumns.created"),
+                  role: "detail",
+                  cell: (booking) => formatTimestampDate(booking.createdAt, locale),
+                },
+              ] satisfies ListColumn<(typeof leader.bookings)[number]>[]
+            }
+            moreDetailsLabel={tTables("moreDetails")}
+          />
         )}
       </section>
     </>

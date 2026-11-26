@@ -20,14 +20,9 @@ import { StatsBarChart, type BarDatum } from "@/components/stats/bar-chart"
 import { StatsTable } from "@/components/stats/stats-table"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+// The leaders list: a table on computers, a card per leader on phones (26 Nov 2026, frontend
+// PR 1, design 7.1).
+import { ResponsiveList, type ListColumn } from "@/components/ui/responsive-list"
 import { Link } from "@/i18n/navigation"
 import { requireStaff } from "@/lib/auth/guards"
 import { listEvents } from "@/lib/events/queries"
@@ -79,10 +74,13 @@ async function LeadersContent({
   // that isn't a uuid (all events).
   const query = await searchParams
   const eventFilter = typeof query.event === "string" ? query.event : undefined
-  const [leaders, events, t] = await Promise.all([
+  // tTables (added 26 Nov 2026, frontend PR 1): the shared table words, here the stats
+  // table's "Scroll for more" hint.
+  const [leaders, events, t, tTables] = await Promise.all([
     listLeaders(eventFilter),
     listEvents(),
     getTranslations("StaffLeaders"),
+    getTranslations("Tables"),
   ])
   // The select shows the chosen event only if it's one of the listed events.
   const selectedEvent = events.some((event) => event.id === eventFilter) ? eventFilter : ""
@@ -90,6 +88,57 @@ async function LeadersContent({
   // mistaken for totals.
   const chosen = events.find((event) => event.id === selectedEvent)
   const statsTitle = chosen ? t("statsTitleEvent", { event: chosen.title }) : t("statsTitle")
+
+  // The leaders list's columns (26 Nov 2026, frontend PR 1), in the table's order.
+  type LeaderRow = (typeof leaders)[number]
+  const leaderColumns: ListColumn<LeaderRow>[] = [
+    {
+      key: "name",
+      header: t("columns.name"),
+      role: "title",
+      cell: (leader) => (
+        <Link href={`/staff/leaders/${leader.id}`} className="font-medium underline">
+          {/* Never empty: name, else email, else id (see leaderLabel). */}
+          {leaderLabel(leader)}
+        </Link>
+      ),
+    },
+    {
+      key: "email",
+      header: t("columns.email"),
+      role: "meta",
+      cell: (leader) => leader.email ?? t("noEmail"),
+    },
+    {
+      key: "linkedEvents",
+      header: t("columns.linkedEvents"),
+      role: "meta",
+      align: "end",
+      cell: (leader) => leader.linkedEvents,
+    },
+    {
+      key: "bookings",
+      header: t("columns.bookings"),
+      role: "meta",
+      align: "end",
+      cell: (leader) => leader.bookings,
+    },
+    // S5-1: of those bookings, how many hold a place now, and how many are waiting.
+    {
+      key: "holding",
+      header: t("columns.holding"),
+      role: "detail",
+      align: "end",
+      cell: (leader) => leader.holding,
+    },
+    {
+      key: "waiting",
+      header: t("columns.waiting"),
+      role: "detail",
+      align: "end",
+      cell: (leader) => leader.waiting,
+    },
+  ]
 
   // The chart's and table's data: sign-ups per leader (every credited booking, any status).
   const chartData: BarDatum[] = leaders.map((leader) => ({
@@ -152,6 +201,7 @@ async function LeadersContent({
             firstColumn={t("leaderColumn")}
             data={chartData}
             series={chartSeries}
+            scrollHint={tTables("scrollHint")}
           />
         </section>
       )}
@@ -160,39 +210,16 @@ async function LeadersContent({
       {leaders.length === 0 ? (
         <p className="text-muted-foreground">{t("noLeaders")}</p>
       ) : (
-        // overflow-x-auto lets the table scroll sideways on narrow phones.
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("columns.name")}</TableHead>
-                <TableHead>{t("columns.email")}</TableHead>
-                <TableHead className="text-right">{t("columns.linkedEvents")}</TableHead>
-                <TableHead className="text-right">{t("columns.bookings")}</TableHead>
-                {/* S5-1: of those, holding a place now, and waiting */}
-                <TableHead className="text-right">{t("columns.holding")}</TableHead>
-                <TableHead className="text-right">{t("columns.waiting")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {leaders.map((leader) => (
-                <TableRow key={leader.id}>
-                  <TableCell>
-                    <Link href={`/staff/leaders/${leader.id}`} className="font-medium underline">
-                      {/* Never empty: name, else email, else id (see leaderLabel). */}
-                      {leaderLabel(leader)}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{leader.email ?? t("noEmail")}</TableCell>
-                  <TableCell className="text-right">{leader.linkedEvents}</TableCell>
-                  <TableCell className="text-right">{leader.bookings}</TableCell>
-                  <TableCell className="text-right">{leader.holding}</TableCell>
-                  <TableCell className="text-right">{leader.waiting}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        // A ResponsiveList (26 Nov 2026, frontend PR 1): on a phone each leader is a card with
+        // their name (a link to their page) as the heading, their email and the two main
+        // counts as key facts, and the holding and waiting counts under "More details".
+        <ResponsiveList
+          label={t("title")}
+          rows={leaders}
+          rowKey={(leader) => leader.id}
+          columns={leaderColumns}
+          moreDetailsLabel={tTables("moreDetails")}
+        />
       )}
     </>
   )

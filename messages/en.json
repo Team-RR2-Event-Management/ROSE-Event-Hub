@@ -925,5 +925,9 @@
     "contactTitle": "Questions",
     "contactBody": "For questions about your details, or to ask for them to be deleted sooner, email:",
     "backHome": "Back to the home page"
+  },
+  "Tables": {
+    "moreDetails": "More details",
+    "scrollHint": "Scroll for more"
   }
 }

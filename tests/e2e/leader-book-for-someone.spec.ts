@@ -259,6 +259,9 @@ test.describe("book for someone, real database", () => {
     await expect(row).toContainText("Full (1 place)")
     await row.getByRole("link", { name: /Add a time/ }).click()
     await expect(page).toHaveURL(new RegExp(`/en/staff/events/${ids.fullEvent}#add-slot$`))
-    await expect(page.getByText("FULL", { exact: true })).toBeVisible()
+    // The times list draws each time twice since 26 Nov 2026 (a table on computers and a
+    // hidden card copy for phones, frontend PR 1), and text lookups also match hidden elements,
+    // so only the visible FULL chip is checked.
+    await expect(page.getByText("FULL", { exact: true }).filter({ visible: true })).toBeVisible()
   })
 })

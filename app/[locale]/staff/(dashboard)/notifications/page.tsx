@@ -19,6 +19,8 @@
  * other staff pages), and the list is read with the staff member's own signed-in client.
  * No email addresses are shown: staff don't need them to resend.
  */
+// The FULL chip's icon (26 Nov 2026, frontend PR 1).
+import { Square } from "lucide-react"
 import type { Locale } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import { io } from "next/cache"
@@ -26,14 +28,9 @@ import { Suspense } from "react"
 
 import { CancellationItem } from "@/components/notifications/cancellation-item"
 import { ResendButton } from "@/components/notifications/resend-button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+// The two lists: a table on computers, a card per row on phones (26 Nov 2026, frontend PR 1,
+// design 7.1).
+import { ResponsiveList } from "@/components/ui/responsive-list"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { requireStaff } from "@/lib/auth/guards"
@@ -50,6 +47,8 @@ import {
   type FullSlotAlert,
   type RecentCancellation,
 } from "@/lib/notifications/queries"
+// The FULL chip's colours (26 Nov 2026, frontend PR 1).
+import { toneClasses } from "@/lib/status-tone"
 
 // The email kinds that have a translated name in StaffNotifications.templates.
 const KNOWN_TEMPLATES = [
@@ -108,47 +107,66 @@ async function FailedEmailsTable({ locale }: { locale: Locale }) {
     hourCycle: "h23",
   })
 
+  const tTables = await getTranslations("Tables")
   return (
-    // overflow-x-auto lets the table scroll sideways on narrow phones.
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("colType")}</TableHead>
-            <TableHead>{t("colPerson")}</TableHead>
-            <TableHead>{t("colEvent")}</TableHead>
-            <TableHead>{t("colSlot")}</TableHead>
-            <TableHead>{t("colFailedAt")}</TableHead>
-            {/* The last column holds the buttons; its header is for screen readers only */}
-            <TableHead>
-              <span className="sr-only">{t("resendButton")}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => {
+    // A ResponsiveList (26 Nov 2026, frontend PR 1): on a phone each failed email is a card
+    // with the kind of email as the heading, the person and event as key facts, the time and
+    // when it failed under "More details", and Resend at the bottom. The Resend button keeps
+    // its own rules about which emails can be sent again (it has no fixed ids, so drawing it
+    // twice, table and card, is safe).
+    <ResponsiveList
+      label={t("failedTitle")}
+      rows={rows}
+      rowKey={(row) => row.id}
+      columns={[
+        {
+          // An unknown template name (none exist today) is shown as stored.
+          key: "type",
+          header: t("colType"),
+          role: "title",
+          cell: (row) => {
             const template = KNOWN_TEMPLATES.find((name) => name === row.template)
-            return (
-              <TableRow key={row.id}>
-                {/* An unknown template name (none exist today) is shown as stored */}
-                <TableCell>{template ? t(`templates.${template}`) : row.template}</TableCell>
-                <TableCell>{row.firstName ?? t("unknown")}</TableCell>
-                <TableCell>{row.eventTitle ?? t("unknown")}</TableCell>
-                <TableCell>
-                  {row.slotStartsAt && row.slotEndsAt
-                    ? formatSlotRange(row.slotStartsAt, row.slotEndsAt, locale)
-                    : t("unknown")}
-                </TableCell>
-                <TableCell>{failedAt.format(new Date(row.failedAt))}</TableCell>
-                <TableCell>
-                  <ResendButton locale={locale} messageId={row.id} />
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
+            return template ? t(`templates.${template}`) : row.template
+          },
+        },
+        {
+          key: "person",
+          header: t("colPerson"),
+          role: "meta",
+          cell: (row) => row.firstName ?? t("unknown"),
+        },
+        {
+          key: "event",
+          header: t("colEvent"),
+          role: "meta",
+          cell: (row) => row.eventTitle ?? t("unknown"),
+        },
+        {
+          key: "slot",
+          header: t("colSlot"),
+          role: "detail",
+          cell: (row) =>
+            row.slotStartsAt && row.slotEndsAt
+              ? formatSlotRange(row.slotStartsAt, row.slotEndsAt, locale)
+              : t("unknown"),
+        },
+        {
+          key: "failedAt",
+          header: t("colFailedAt"),
+          role: "detail",
+          cell: (row) => failedAt.format(new Date(row.failedAt)),
+        },
+        {
+          // The buttons column's header is for screen readers only.
+          key: "resend",
+          header: t("resendButton"),
+          role: "action",
+          hideHeader: true,
+          cell: (row) => <ResendButton locale={locale} messageId={row.id} />,
+        },
+      ]}
+      moreDetailsLabel={tTables("moreDetails")}
+    />
   )
 }
 
@@ -178,46 +196,66 @@ async function FullTimesTable({ locale }: { locale: Locale }) {
   }
   if (alerts.length === 0) return <p className="text-muted-foreground">{t("fullEmpty")}</p>
 
+  const tTables = await getTranslations("Tables")
   return (
-    // overflow-x-auto lets the table scroll sideways on narrow phones.
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("colEvent")}</TableHead>
-            <TableHead>{t("colDate")}</TableHead>
-            <TableHead>{t("colSlot")}</TableHead>
-            <TableHead>{t("colState")}</TableHead>
-            {/* The last column holds the links; its header is for screen readers only. */}
-            <TableHead>
-              <span className="sr-only">{t("addTime")}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {alerts.map((alert) => (
-            <TableRow key={alert.slotId}>
-              <TableCell>{alert.eventTitle}</TableCell>
-              <TableCell>{formatEventDate(alert.eventDate, locale)}</TableCell>
-              <TableCell>{formatSlotRange(alert.startsAt, alert.endsAt, locale)}</TableCell>
-              <TableCell>{t("fullRow", { capacity: alert.capacity })}</TableCell>
-              <TableCell>
-                {/* Jumps straight to the event page's add-time form (its section has
-                    id="add-slot"). The event's name is added for screen readers, because
-                    several rows each have an "Add a time" link. */}
-                <Link
-                  href={`/staff/events/${alert.eventId}#add-slot`}
-                  className={buttonVariants({ size: "sm" })}
-                >
-                  {t("addTime")}
-                  <span className="sr-only"> ({alert.eventTitle})</span>
-                </Link>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    // A ResponsiveList (26 Nov 2026, frontend PR 1): on a phone each full time is a card with
+    // the event as the heading, a red FULL chip beside it, the date and time as key facts, and
+    // "Add a time" at the bottom.
+    <ResponsiveList
+      label={t("fullTitle")}
+      rows={alerts}
+      rowKey={(alert) => alert.slotId}
+      columns={[
+        { key: "event", header: t("colEvent"), role: "title", cell: (alert) => alert.eventTitle },
+        {
+          key: "date",
+          header: t("colDate"),
+          role: "meta",
+          cell: (alert) => formatEventDate(alert.eventDate, locale),
+        },
+        {
+          key: "slot",
+          header: t("colSlot"),
+          role: "meta",
+          cell: (alert) => formatSlotRange(alert.startsAt, alert.endsAt, locale),
+        },
+        {
+          // The state in the shared "full" colours with a square icon, so it isn't told
+          // apart by colour alone; the words ("Full: 10 places") say it in full.
+          key: "state",
+          header: t("colState"),
+          role: "badge",
+          cell: (alert) => (
+            <span
+              className={`${toneClasses.full} inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold`}
+            >
+              {/* aria-hidden: the words already say it. */}
+              <Square aria-hidden="true" className="size-3 fill-current" />
+              {t("fullRow", { capacity: alert.capacity })}
+            </span>
+          ),
+        },
+        {
+          // Jumps straight to the event page's add-time form (its section has id="add-slot").
+          // The event's name is added for screen readers, because several rows each have an
+          // "Add a time" link. The column's header is for screen readers only.
+          key: "addTime",
+          header: t("addTime"),
+          role: "action",
+          hideHeader: true,
+          cell: (alert) => (
+            <Link
+              href={`/staff/events/${alert.eventId}#add-slot`}
+              className={buttonVariants({ size: "sm" })}
+            >
+              {t("addTime")}
+              <span className="sr-only"> ({alert.eventTitle})</span>
+            </Link>
+          ),
+        },
+      ]}
+      moreDetailsLabel={tTables("moreDetails")}
+    />
   )
 }
 
