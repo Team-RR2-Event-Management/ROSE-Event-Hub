@@ -37,9 +37,23 @@ export function LanguageSwitch({ locale, label }: { locale: Locale; label: strin
 }
 
 /**
- * What shows while the address is still being read (and on the very first render of pages
- * whose address isn't known ahead of time): a link to the other language's home page. It
- * already works, so the button is never dead.
+ * What shows while only the query is unknown: the same page in the other language, without
+ * the query. On a page Next builds ahead of time (such as /screening), the query only exists
+ * in the browser, so this shows until the browser takes over; a quick click still keeps the
+ * visitor on the same page. (Event pages, where a leader's ?ref= matters, are built per request,
+ * so their real link, with the query, is there from the start.)
+ *
+ * @param locale - the page's current language
+ * @param label - the other language's name, in that language
+ */
+export function LanguageSwitchPathOnly({ locale, label }: { locale: Locale; label: string }) {
+  return <LanguageLink href={usePathname()} target={otherLocale(locale)} label={label} />
+}
+
+/**
+ * The outermost fallback, while even the path isn't known (pages whose address is only known
+ * at request time, before it arrives): a link to the other language's home page. It already
+ * works, so the button is never dead.
  *
  * @param locale - the page's current language
  * @param label - the other language's name, in that language

@@ -77,12 +77,17 @@ test.describe("accessibility controls, any database", () => {
     await page.goto("/en/screening?ref=ABC123")
     const toMalay = page.getByRole("link", { name: "Bahasa Melayu" })
     await expect(toMalay).toHaveAttribute("lang", "ms")
+    // This page is built ahead of time, so the query joins the link once the browser takes
+    // over; wait for that before clicking (before it, the link keeps the page without ?ref=).
+    await expect(toMalay).toHaveAttribute("href", /\/ms\/screening\?ref=ABC123$/)
     await toMalay.click()
 
     await expect(page).toHaveURL(/\/ms\/screening\?ref=ABC123$/)
     await expect(page.locator("html")).toHaveAttribute("lang", "ms")
 
-    await page.getByRole("link", { name: "English" }).click()
+    const toEnglish = page.getByRole("link", { name: "English" })
+    await expect(toEnglish).toHaveAttribute("href", /\/en\/screening\?ref=ABC123$/)
+    await toEnglish.click()
     await expect(page).toHaveURL(/\/en\/screening\?ref=ABC123$/)
   })
 

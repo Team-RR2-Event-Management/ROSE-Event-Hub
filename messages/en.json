@@ -54,7 +54,8 @@
       "draft": "Draft",
       "published": "Published",
       "closed": "Closed",
-      "completed": "Completed"
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     },
     "newTitle": "New event",
     "newDescription": "Events are saved as a draft. Add time slots, then publish.",
@@ -109,7 +110,8 @@
       "not_found": "That event or slot no longer exists.",
       "server_error": "Something went wrong. Please try again.",
       "last_slot": "This is the event's only time, so it can't be deleted while the event is published. Close it instead.",
-      "event_not_editable": "This event is closed or finished, so it can't get new times."
+      "event_not_editable": "This event is cancelled, closed or finished (or its date has passed), so it can't be changed.",
+      "slot_below_taken": "A time's limit can't be lower than the places already taken on it."
     },
     "waitlist": {
       "title": "Waiting list",
@@ -177,6 +179,49 @@
         "cancelled": "Cancelled",
         "waitlisted": "Still waiting"
       }
+    },
+    "edit": {
+      "link": "Edit event",
+      "title": "Edit event",
+      "description": "Change the details, the date, or a time's start, length or limit. Anyone whose date, time or place changes is emailed.",
+      "back": "Back to the event",
+      "slotsTitle": "Times",
+      "slotsHint": "If you change the date, every time moves to the new date at the same clock time.",
+      "slotLegend": "Time now {time}",
+      "save": "Save changes"
+    },
+    "copy": {
+      "title": "Copy this event",
+      "hint": "Makes a draft with the same details, times, limits and leaders on the date you choose. Bookings aren't copied, and each leader gets a new personal link.",
+      "dateLabel": "Date of the copy",
+      "submit": "Copy event",
+      "copying": "Copying…"
+    },
+    "cancelEvent": {
+      "link": "Cancel event",
+      "isCancelled": "This event has been cancelled. Everyone booked or waiting was emailed.",
+      "title": "Cancel {title}?",
+      "back": "Back to the event",
+      "warning": "{count, plural, =0 {Nobody is booked or waiting, so no one will be emailed.} =1 {1 person is booked or waiting. Their place will be cancelled and they'll be emailed, and so will the event's leaders.} other {# people are booked or waiting. Their places will be cancelled and they'll each be emailed, and so will the event's leaders.}}",
+      "final": "This can't be undone. The event will no longer take bookings, and its page will say it was cancelled.",
+      "confirm": "Yes, cancel the event",
+      "keep": "No, keep it",
+      "already": "This event has already been cancelled.",
+      "past": "This event's date has passed, so it can't be cancelled. It stays in the past events.",
+      "errors": {
+        "event_in_past": "This event's date has passed, so it can't be cancelled.",
+        "event_already_cancelled": "This event has already been cancelled.",
+        "not_found": "That event no longer exists.",
+        "server_error": "Something went wrong, so the event wasn't cancelled. Please try again."
+      }
+    },
+    "autoOffer": {
+      "label": "Offer places automatically",
+      "hint": "When someone cancels or an offer runs out, the place is offered by email to the next person on the waiting list, with 24 hours to accept. You can still offer places yourself.",
+      "on": "Automatic offers: on. Freed places go to the waiting list in order.",
+      "off": "Automatic offers: off. Staff offer freed places from the waiting list.",
+      "switchOn": "Switch automatic offers on",
+      "switchOff": "Switch automatic offers off"
     }
   },
   "PublicEvents": {
@@ -194,7 +239,9 @@
     "backToEvents": "All events",
     "loading": "Loading…",
     "screeningLink": "About the screening",
-    "onTheDayLink": "What to expect on the day"
+    "onTheDayLink": "What to expect on the day",
+    "cancelledTitle": "This event has been cancelled",
+    "cancelledBody": "Sorry, this screening event isn't going ahead. Anyone who had booked has been emailed. Other upcoming events are listed on the home page."
   },
   "BookingForm": {
     "slotLegend": "Choose a time",
@@ -224,7 +271,9 @@
       "bot_check": "Sorry, we couldn't accept that. Please wait a few seconds and try again.",
       "server_error": "Something went wrong. Please try again."
     },
-    "onTheDayLink": "What to expect on the day"
+    "onTheDayLink": "What to expect on the day",
+    "privacyLink": "Read the privacy notice",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "PublicError": {
     "title": "Something went wrong on our side",
@@ -286,6 +335,18 @@
         "title": "Event full",
         "body": "Every time is full. Please don't advertise this event."
       }
+    },
+    "eventNotice": {
+      "changedSubject": "{event} has changed",
+      "changedHeading": "This event has changed",
+      "changedBody": "The date, time or place of {event} has changed. The new details are below. If they don't suit you any more, you can cancel your place on the Manage my booking page.",
+      "cancelledSubject": "{event} has been cancelled",
+      "cancelledHeading": "This event has been cancelled",
+      "cancelledBody": "Sorry, {event} has been cancelled, so this place no longer stands. You don't need to do anything.",
+      "leaderGreeting": "Hello,",
+      "forName": "For {firstName}:",
+      "leaderChangedBody": "{event} has changed. Please check the new date, time and place in your leader area before you share it again.",
+      "leaderCancelledBody": "{event} has been cancelled. Please stop sharing its link and flyer."
     }
   },
   "ActionLink": {
@@ -415,7 +476,8 @@
       "draft": "Draft",
       "published": "Published",
       "closed": "Closed",
-      "completed": "Completed"
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     }
   },
   "StaffLeaders": {
@@ -504,7 +566,8 @@
       "draft": "Draft",
       "published": "Published",
       "closed": "Closed",
-      "completed": "Completed"
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     },
     "bookingStatus": {
       "booked": "Booked",
@@ -570,7 +633,9 @@
       "consent_required": "Please tick the box to confirm she agrees to how ROSE keeps her details.",
       "invalid_input": "Please check her name, email and the chosen time.",
       "server_error": "Something went wrong. Please try again."
-    }
+    },
+    "privacyLink": "Read the privacy notice",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "LeaderSignups": {
     "title": "My signups",
@@ -655,7 +720,8 @@
     "mySignups": "My signups",
     "myStats": "My stats",
     "manageBooking": "Manage my booking",
-    "screening": "About the screening"
+    "screening": "About the screening",
+    "privacy": "Privacy"
   },
   "Promotion": {
     "heading": "Promotion",
@@ -728,7 +794,7 @@
       "attended": "Attended",
       "no_show": "Didn't attend"
     },
-    "waitlistNumber": "Your waiting-list number is {position}. Staff offer places as they free up.",
+    "waitlistNumber": "Your waiting-list number is {position}. We'll email you if a place comes up.",
     "offerUntil": "Use the Accept button in your email before {when} to take the place.",
     "started": "This time has already started, so it can't be cancelled here.",
     "cancelButton": "Cancel my booking",
@@ -786,7 +852,8 @@
     "sourceProgram": "ROSE Foundation: Program ROSE",
     "sourceLab": "ROSE Foundation: Clinically Validated HPV DNA Test",
     "sourceCare": "ROSE Foundation: Linkage to Care",
-    "backHome": "Back to the home page"
+    "backHome": "Back to the home page",
+    "privacyLink": "How we look after your details"
   },
   "OnTheDay": {
     "title": "What to expect on the day",
@@ -831,5 +898,32 @@
     "textXLarge": "Larger text",
     "highContrast": "High contrast",
     "switchLanguage": "Bahasa Melayu"
+  },
+  "Privacy": {
+    "title": "Privacy notice",
+    "intro": "This page explains what ROSE Event Hub keeps about you when you book a screening place, why, and for how long.",
+    "demoNote": "ROSE Event Hub is a student project made for a demonstration. Only made-up or test details should be entered.",
+    "collectTitle": "What we keep",
+    "collectName": "Your first name.",
+    "collectEmail": "Your email address, if you give one, to send your confirmation, reminders and any offer of a place.",
+    "collectLeader": "If a community leader books for you without an email, the leader's details are used to contact you instead.",
+    "collectTicks": "That you confirmed you are 18 or over, and that you agreed to this notice.",
+    "collectReference": "Your booking reference, the time you chose, and whether you came.",
+    "collectNoHealth": "We never ask about your health.",
+    "whyTitle": "Why we keep it",
+    "whyBody": "Only to hold your place, send you messages about your booking, and help ROSE plan how many places each event needs.",
+    "whoTitle": "Who handles it",
+    "whoSupabase": "Supabase stores the booking details in its database.",
+    "whoResend": "Resend sends the emails.",
+    "keepTitle": "How long we keep it",
+    "keepBody": "Your name, email and booking reference are deleted automatically {days} days after the event. Only totals, such as how many people came, are kept.",
+    "trackingTitle": "No tracking",
+    "trackingBody": "Leader links count bookings only. We don't record your IP address or follow you around the web.",
+    "choicesTitle": "Your choices",
+    "choicesBody": "You can cancel your booking at any time before your appointment, which removes you from the event.",
+    "choicesLink": "Manage my booking",
+    "contactTitle": "Questions",
+    "contactBody": "For questions about your details, or to ask for them to be deleted sooner, email:",
+    "backHome": "Back to the home page"
   }
 }
