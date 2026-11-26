@@ -5,11 +5,17 @@
  * for screen-reader users (the chart is hidden from them) and anyone who prefers figures.
  *
  * Where it fits: the leader's "My stats" page and the staff Leaders tab, right under
- * StatsBarChart, with the same data and series. It has no translations of its own: the caption
- * and headers come in as props.
+ * StatsBarChart, with the same data and series. It has no translations of its own: the caption,
+ * headers and scroll hint come in as props.
+ *
+ * Narrow screens (26 Nov 2026, frontend PR 1; design
+ * plans/2026-11-26-frontend-redesign-design.md, 7.2): this table compares numbers across
+ * columns, so unlike the staff lists it stays a table on phones. It sits in ScrollArea
+ * (./scroll-area.tsx), which shows a "Scroll for more" hint while columns are off to the right,
+ * and its first column and header row stay in place (position: sticky) while it scrolls, as
+ * Nielsen Norman Group advises for wide tables on mobile.
  */
 import {
-  Table,
   TableBody,
   TableCaption,
   TableCell,
@@ -19,6 +25,7 @@ import {
 } from "@/components/ui/table"
 
 import type { BarDatum, BarSeries } from "./bar-chart"
+import { ScrollArea } from "./scroll-area"
 
 /**
  * The table.
@@ -27,29 +34,46 @@ import type { BarDatum, BarSeries } from "./bar-chart"
  * @param firstColumn - the header of the label column, e.g. "Event" or "Leader"
  * @param data - one row per entry, as given to the chart
  * @param series - one numeric column per series, as given to the chart
+ * @param scrollHint - the translated "Scroll for more" text (Tables.scrollHint), shown while
+ *                     columns are off to the right
  */
 export function StatsTable({
   caption,
   firstColumn,
   data,
   series,
+  scrollHint,
 }: {
   caption: string
   firstColumn: string
   data: BarDatum[]
   series: BarSeries[]
+  scrollHint: string
 }) {
   return (
-    // overflow-x-auto lets the table scroll sideways on narrow phones.
-    <div className="overflow-x-auto">
-      <Table>
+    // ScrollArea does the sideways (and, for long tables, up-and-down) scrolling. A plain
+    // <table> is used instead of the shared Table component, because that one wraps itself in
+    // its own scrolling box, which would scroll before ScrollArea could notice and show its hint.
+    // The classes are the shared Table's own, so it looks the same.
+    <ScrollArea label={caption} hint={scrollHint}>
+      <table data-slot="table" className="w-full caption-bottom text-sm">
         {/* The caption is the table's accessible name. */}
         <TableCaption>{caption}</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead scope="col">{firstColumn}</TableHead>
+            {/* The corner cell stays put both ways: left-0 while scrolling sideways, top-0
+                while scrolling down. z-20 keeps it above the other sticky cells that slide
+                under it, and bg-card stops the cells underneath showing through. */}
+            <TableHead scope="col" className="bg-card sticky top-0 left-0 z-20">
+              {firstColumn}
+            </TableHead>
             {series.map((item) => (
-              <TableHead key={item.key} scope="col" className="text-right">
+              // The other header cells stay at the top while scrolling down.
+              <TableHead
+                key={item.key}
+                scope="col"
+                className="bg-card sticky top-0 z-10 text-right"
+              >
                 {item.label}
               </TableHead>
             ))}
@@ -60,7 +84,13 @@ export function StatsTable({
             <TableRow key={`${datum.label}-${index}`}>
               {/* scope="row" makes the label a row header, so screen readers read it with each
                   number in the row. */}
-              <TableHead scope="row" className="font-normal">
+              {/* The row's name stays at the left while the numbers scroll sideways. The inset
+                  shadow draws a thin line on its right edge, so the numbers visibly slide
+                  under it. */}
+              <TableHead
+                scope="row"
+                className="bg-card sticky left-0 z-10 font-normal shadow-[inset_-1px_0_0_var(--border)]"
+              >
                 {datum.label}
               </TableHead>
               {series.map((item) => (
@@ -71,7 +101,7 @@ export function StatsTable({
             </TableRow>
           ))}
         </TableBody>
-      </Table>
-    </div>
+      </table>
+    </ScrollArea>
   )
 }

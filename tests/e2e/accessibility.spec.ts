@@ -99,3 +99,36 @@ test.describe("accessibility controls, any database", () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 })
+
+// Added 26 Nov 2026 (frontend PR 1, Task 3; design plans/2026-11-26-frontend-redesign-design.md,
+// 3a and 5.4): the logo in the top bar, checked on a phone-sized screen, because the bar now
+// holds the logo, the text-size and contrast buttons, the language button and the Menu.
+test.describe("top bar with the logo, any database", () => {
+  // A 390px-wide phone at the largest text size must not scroll sideways, and every control
+  // in the bar must still be on screen (design 3a: nothing in the top bar may be lost).
+  test("A11Y-RESP-E2E-01 the top bar fits a phone at 150% text", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto("/en")
+    await page.getByRole("button", { name: "A++ Larger text" }).click()
+    await expect(page.locator("html")).toHaveAttribute("data-text-size", "x-large")
+    // scrollWidth is the page's full width; more than the window's width means sideways scrolling.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    await expect(page.getByAltText("ROSE Foundation")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Menu" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Bahasa Melayu" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "High contrast" })).toBeVisible()
+  })
+
+  // In high contrast the teal logo is drawn in black (design 5.4), like the rest of the theme.
+  test("A11Y-RESP-E2E-02 the logo turns black in high contrast", async ({ page }) => {
+    await page.goto("/en")
+    await page.getByRole("button", { name: "High contrast" }).click()
+    const filter = await page
+      .getByAltText("ROSE Foundation")
+      .evaluate((element) => getComputedStyle(element).filter)
+    expect(filter).toContain("brightness(0)")
+  })
+})

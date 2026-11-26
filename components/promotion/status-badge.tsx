@@ -7,16 +7,23 @@
  * and passes the translated label in, so this component needs no translations of its own and
  * works in both Server and Client Components.
  */
+import { Circle, Square, TriangleAlert } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import type { EffectiveStatus } from "@/lib/promotion/status"
+import { toneClasses, type StatusTone } from "@/lib/status-tone"
 
-// One look per status: keep is the normal, filled badge; hold is quiet (secondary); full uses
-// the destructive colours, like the FULL badge on a full time, so staff spot it at once.
-const variants = {
-  keep: "default",
-  hold: "secondary",
-  full: "destructive",
-} as const
+// One look per status (changed 26 Nov 2026, frontend PR 1; design
+// plans/2026-11-26-frontend-redesign-design.md, 5.3): keep promoting is the open (green) tone
+// with a filled circle, hold is needs-attention (amber) with a warning triangle, and full is the
+// full (red) tone with a filled square. The same colours and shapes mark the same states on the
+// dashboard calendar, so staff learn them once. The shapes differ as well as the colours, so
+// colour-blind staff can tell them apart.
+const looks: Record<EffectiveStatus, { tone: StatusTone; icon: typeof Circle; filled: boolean }> = {
+  keep: { tone: "open", icon: Circle, filled: true },
+  hold: { tone: "attention", icon: TriangleAlert, filled: false },
+  full: { tone: "full", icon: Square, filled: true },
+}
 
 /**
  * Shows the status as a small badge.
@@ -31,17 +38,22 @@ export function PromotionStatusBadge({
   status: EffectiveStatus
   label: string
 }) {
-  // data-status lets tests (and the e2e spec) find which status is shown without relying on text.
-  // The Full badge's text is a darker red than the destructive style's own (25 Nov 2026): that
-  // red on its pale red background measured 4:1, under the 4.5:1 WCAG AA minimum for small text
-  // (found by the axe check in tests/e2e/staff-waitlist-attendance.spec.ts). red-800 on the same
-  // background is well above it; red-200 does the same job in dark mode.
+  const look = looks[status]
+  const Icon = look.icon
+  // data-status and data-tone let tests (and the e2e specs) find which status and colour are
+  // shown without relying on the text. The full tone's red text measures 5.9:1 on its pale fill
+  // (design 5.1), above the 4.5:1 WCAG AA minimum the old red-800 override was added for
+  // (25 Nov 2026), so that override is no longer needed.
   return (
     <Badge
-      variant={variants[status]}
+      variant="outline"
       data-status={status}
-      className={status === "full" ? "text-red-800 dark:text-red-200" : undefined}
+      data-tone={look.tone}
+      className={toneClasses[look.tone]}
     >
+      {/* aria-hidden: the label already says the status, so screen readers skip the shape.
+          fill-current fills the circle and square with the text colour. */}
+      <Icon aria-hidden="true" className={look.filled ? "fill-current" : undefined} />
       {label}
     </Badge>
   )

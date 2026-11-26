@@ -925,5 +925,9 @@
     "contactTitle": "Soalan",
     "contactBody": "Untuk soalan tentang butiran anda, atau untuk meminta ia dipadam lebih awal, e-mel:",
     "backHome": "Kembali ke laman utama"
+  },
+  "Tables": {
+    "moreDetails": "Butiran lanjut",
+    "scrollHint": "Tatal untuk lihat lagi"
   }
 }

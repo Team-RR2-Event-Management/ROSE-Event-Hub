@@ -60,6 +60,9 @@ async function MyStats({ params }: { params: Promise<{ locale: string }> }) {
   // The leader id comes only from the login (never from the URL).
   const leader = await requireLeader(locale)
   const t = await getTranslations("LeaderStats")
+  // The shared table words, here the stats table's "Scroll for more" hint (26 Nov 2026,
+  // frontend PR 1).
+  const tTables = await getTranslations("Tables")
 
   // A database failure shows a message instead of breaking the page.
   let stats: LeaderStats
@@ -118,6 +121,7 @@ async function MyStats({ params }: { params: Promise<{ locale: string }> }) {
           firstColumn={t("eventColumn")}
           data={data}
           series={series}
+          scrollHint={tTables("scrollHint")}
         />
       </section>
     </>

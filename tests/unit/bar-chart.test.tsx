@@ -46,7 +46,13 @@ describe("StatsBarChart and StatsTable", () => {
   // The table carries the same numbers, with a caption naming it and a header per series.
   it("CHART-02 the table lists each row's numbers under the series headers", () => {
     render(
-      <StatsTable caption="Sign-ups per event" firstColumn="Event" data={data} series={series} />,
+      <StatsTable
+        caption="Sign-ups per event"
+        firstColumn="Event"
+        data={data}
+        series={series}
+        scrollHint="Scroll for more"
+      />,
     )
     expect(screen.getByRole("table", { name: "Sign-ups per event" })).toBeTruthy()
     expect(screen.getByRole("columnheader", { name: "You booked" })).toBeTruthy()
