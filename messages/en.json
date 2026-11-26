@@ -822,5 +822,14 @@
     "sourcesTitle": "Where this information comes from",
     "sourceProgram": "ROSE Foundation: Program ROSE",
     "backHome": "Back to the home page"
+  },
+  "Accessibility": {
+    "skipToContent": "Skip to main content",
+    "textSize": "Text size",
+    "textNormal": "Normal text",
+    "textLarge": "Large text",
+    "textXLarge": "Larger text",
+    "highContrast": "High contrast",
+    "switchLanguage": "Bahasa Melayu"
   }
 }
