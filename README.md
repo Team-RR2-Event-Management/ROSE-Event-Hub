@@ -2,7 +2,28 @@
 
 ROSE Event Hub is a booking system for free events with limited places. Leaders share their own links, and the site works in English and Malay. It is the Northumbria RR2 group project for Challenge 5.
 
+ROSE's fear of overpromotion can lead to under-promotion and then to poor attendance at events, because ROSE is unsure how much to promote their events. The platform is designed for women from low-income communities in Malaysia, community leaders, and ROSE staff: women can discover and book events, community leaders can share promoted events and track their sign-ups, and ROSE staff can create events, manage bookings and attendance, monitor promotion, and communicate with participants.
+
 It is built with Next.js 16 (App Router, Cache Components), Supabase (Postgres, Auth, Row Level Security, pg_cron), next-intl, Tailwind CSS 4 and shadcn/ui.
+
+## Quick Links
+
+- [GitHub repository](https://github.com/Team-RR2-Event-Management/ROSE-Event-Hub)
+- Live site:
+
+## Test Login Details
+
+| Role   | Email | Password | Where to log in    |
+| ------ | ----- | -------- | ------------------ |
+| Staff  |       |          | `/en/staff/login`  |
+| Leader |       |          | `/en/leader/login` |
+
+## What to Try
+
+- Book a place as a woman, and confirm the booking.
+- Switch the Event Hub to Malay and check that the booking and navigation remain easy to use.
+- Log in as staff and watch an event fill up through new bookings and attendance information.
+- Log in as a leader and view the promotion status and sign-ups for promoted events.
 
 ## Setup
 
@@ -118,3 +139,14 @@ Email and scheduled-reminder setup:
 
 - **Type errors that mention deleted files:** stop `npm run dev`, delete the `.next` folder, and try again.
 - **A 500 error saying "Missing environment variable …":** create `.env.local` from `.env.example`.
+- **"'next' is not recognized":** run `npm ci` first to install the project dependencies.
+- **"Events can't be loaded right now":** usually means there is a mistake in a key in `.env.local`; check the Supabase URL, secret and publishable key against the values in the Supabase dashboard.
+
+## Our Team
+
+- **Project Manager: Sean Aditjandra**
+- **Lead Developer: Siraj Imran**
+- **Lead Designer: James Blair**
+- **Lead Cyber Consultant: Mohamed Alkhabbaz**
+- **Designer/Developer: Yousef Faraj**
+- **Cyber Consultant/Developer: Callum Sharp**
