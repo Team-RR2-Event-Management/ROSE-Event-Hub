@@ -9,7 +9,7 @@ It is built with Next.js 16 (App Router, Cache Components), Supabase (Postgres, 
 ## Quick Links
 
 - [GitHub repository](https://github.com/Team-RR2-Event-Management/ROSE-Event-Hub)
-- Live site: none; the app runs locally (see [Setup](#setup)).
+- Live site: https://rose-event-hub.vercel.app (deployed on Vercel from `main`; every merge to `main` goes live)
 
 ## Test Login Details
 
