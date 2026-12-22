@@ -9,9 +9,11 @@ It is built with Next.js 16 (App Router, Cache Components), Supabase (Postgres, 
 ## Quick Links
 
 - [GitHub repository](https://github.com/Team-RR2-Event-Management/ROSE-Event-Hub)
-- Live site:
+- Live site: none; the app runs locally (see [Setup](#setup)).
 
 ## Test Login Details
+
+Ask the team for the test logins. Never write a password in this file: the repository is shared.
 
 | Role   | Email | Password | Where to log in    |
 | ------ | ----- | -------- | ------------------ |
@@ -132,7 +134,7 @@ npm run db:types
 Email and scheduled-reminder setup:
 
 - Set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` as Supabase Edge Function secrets.
-- Deploy the reminder function with `npx supabase functions deploy send-reminders`.
+- Deploy the reminder function with `npx supabase functions deploy send-reminders --use-api` (`--use-api` builds it on Supabase's side, so Docker isn't needed).
 - Apply `20261120000000_reminders_job_and_message_updates.sql`, following its instructions for the project URL and secret-key Vault entries.
 
 ## Troubleshooting
