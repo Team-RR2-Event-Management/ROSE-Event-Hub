@@ -2,7 +2,28 @@
 
 ROSE Event Hub is a booking system for free events with limited places. Leaders share their own links, and the site works in English and Malay. It is the Northumbria RR2 group project for Challenge 5.
 
+ROSE's fear of overpromotion can lead to under-promotion and then to poor attendance at events, because ROSE is unsure how much to promote their events. The platform is designed for women from low-income communities in Malaysia, community leaders, and ROSE staff: women can discover and book events, community leaders can share promoted events and track their sign-ups, and ROSE staff can create events, manage bookings and attendance, monitor promotion, and communicate with participants.
+
 It is built with Next.js 16 (App Router, Cache Components), Supabase (Postgres, Auth, Row Level Security, pg_cron), next-intl, Tailwind CSS 4 and shadcn/ui.
+
+## Quick Links
+
+- [GitHub repository](https://github.com/Team-RR2-Event-Management/ROSE-Event-Hub)
+- Live site:
+
+## Test Login Details
+
+| Role   | Email | Password | Where to log in    |
+| ------ | ----- | -------- | ------------------ |
+| Staff  |       |          | `/en/staff/login`  |
+| Leader |       |          | `/en/leader/login` |
+
+## What to Try
+
+- Book a place as a woman, and confirm the booking.
+- Switch the Event Hub to Malay and check that the booking and navigation remain easy to use.
+- Log in as staff and watch an event fill up through new bookings and attendance information.
+- Log in as a leader and view the promotion status and sign-ups for promoted events.
 
 ## Setup
 
@@ -23,6 +44,16 @@ Get the keys from the Supabase dashboard (Project Settings → API Keys) and put
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server                                                          |
 | `SUPABASE_SECRET_KEY`                  | **Server only.** Never give it a `NEXT_PUBLIC_` prefix, and never commit it |
 
+Optional server-only email settings:
+
+| Variable         | Purpose                                                              |
+| ---------------- | -------------------------------------------------------------------- |
+| `RESEND_API_KEY` | Enables email sending with Resend; leave empty to log skipped emails |
+| `EMAIL_FROM`     | Verified sender address and display name used for outgoing emails    |
+| `APP_URL`        | Public app URL used to build email and action links                  |
+
+For browser tests against a real Supabase project, also set `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD`. Set `E2E_REMINDERS` separately to run the deployed reminder-function test.
+
 ## Scripts
 
 | Command                                   | What it does                                                                               |
@@ -38,21 +69,23 @@ Get the keys from the Supabase dashboard (Project Settings → API Keys) and put
 | `npm run seed`                            | Replaces the test seed data (`[Seed] ` events, seed leaders, ~40 bookings); no emails sent |
 | `npm run seed:clear`                      | Removes the test seed data and nothing else                                                |
 
-CI (`.github/workflows/ci.yml`) runs lint, format check, type check, unit tests, build and browser tests on every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, format check, type check and unit tests on pushes and pull requests. The Playwright job also builds and serves the app on port 3100 before running browser tests.
 
 ## Folders
 
 ```
 app/[locale]/           every page, under /en/... or /ms/...
-  (public)/             booking site: event page, booking form, manage my booking (to build)
-  leader/               leader portal (to build)
-  staff/                staff dashboard (to build)
+  (public)/             event booking, booking management, screening and public information
+  leader/               login, event booking, signups, share kits and leader stats
+  staff/                dashboard, event management, leaders, notifications and attendance
 app/global-not-found.tsx 404 for paths proxy.ts skips (/api, files); other unknown URLs get a translated 404
 i18n/                   locale routing, request config, Link/redirect helpers
 messages/en.json, ms.json  all text the user sees
 lib/supabase/           Supabase clients (browser, server, admin) and session refresh
 proxy.ts                runs on every request: session refresh + locale routing
 supabase/migrations/    database schema (run in filename order)
+supabase/functions/     scheduled reminder Edge Function
+emails/                 React Email templates
 tests/unit, tests/e2e   Vitest and Playwright tests
 ```
 
@@ -96,7 +129,24 @@ npx supabase link --project-ref <ref>   # once
 npm run db:types
 ```
 
+Email and scheduled-reminder setup:
+
+- Set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` as Supabase Edge Function secrets.
+- Deploy the reminder function with `npx supabase functions deploy send-reminders`.
+- Apply `20261120000000_reminders_job_and_message_updates.sql`, following its instructions for the project URL and secret-key Vault entries.
+
 ## Troubleshooting
 
 - **Type errors that mention deleted files:** stop `npm run dev`, delete the `.next` folder, and try again.
 - **A 500 error saying "Missing environment variable …":** create `.env.local` from `.env.example`.
+- **"'next' is not recognized":** run `npm ci` first to install the project dependencies.
+- **"Events can't be loaded right now":** usually means there is a mistake in a key in `.env.local`; check the Supabase URL, secret and publishable key against the values in the Supabase dashboard.
+
+## Our Team
+
+- **Project Manager: Sean Aditjandra**
+- **Lead Developer: Siraj Imran**
+- **Lead Designer: James Blair**
+- **Lead Cyber Consultant: Mohamed Alkhabbaz**
+- **Designer/Developer: Yousef Faraj**
+- **Cyber Consultant/Developer: Callum Sharp**
