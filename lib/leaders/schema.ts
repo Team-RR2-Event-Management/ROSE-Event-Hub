@@ -8,6 +8,9 @@
 // Where it fits: lib/leaders/actions.ts checks staff input with newLeaderSchema; the Client
 // Components in components/leaders/ import the states and their starting values from here.
 // No "use server" or "server-only", because Client Components import it too.
+// First, so Zod skips its eval probe before any schema here is defined (the
+// Content-Security-Policy blocks eval; see lib/zod-csp.ts; 22 Dec 2026).
+import "@/lib/zod-csp"
 import { z } from "zod"
 
 import { leaderEmail } from "@/lib/auth/leader-schema"

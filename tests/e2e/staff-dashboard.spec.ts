@@ -138,6 +138,9 @@ test.describe("staff home page, real database", () => {
     const contrast = page.getByRole("button", { name: "High contrast" })
     await contrast.click()
     await expect(contrast).toHaveAttribute("aria-pressed", "true")
+    // Wait for the buttons' colour fade to finish (22 Dec 2026): axe measuring the pressed
+    // button mid-fade reports grey on grey that no visitor sees; same fix as POLISH-E2E-03.
+    await page.waitForFunction(() => document.getAnimations().length === 0)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 
