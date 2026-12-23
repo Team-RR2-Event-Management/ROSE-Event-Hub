@@ -58,7 +58,7 @@
     "msw": "3.0.12",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "supabase": "2.122.0",
+    "supabase": "3.7.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
