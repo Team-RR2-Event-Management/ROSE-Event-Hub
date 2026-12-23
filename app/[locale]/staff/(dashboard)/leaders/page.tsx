@@ -176,7 +176,12 @@ async function LeadersContent({
               page with ?event=<id> (no JavaScript needed). The label is tied to the select by
               htmlFor/id, so screen readers announce "Filter by event". */}
           <form method="get" className="flex flex-wrap items-end gap-2">
-            <div className="flex flex-col gap-1">
+            {/* w-full max-w-full min-w-0 on the box, and w-full max-w-full on the <select>
+                (22 Dec 2026): a native select is as wide as its longest option ("date · event
+                title"), which at 150% text was 853px on a 390px phone and made the whole page
+                scroll sideways (RESP-E2E-01). Capped, the browser cuts the text inside the box
+                instead. From sm (640px) up the box goes back to its natural width. */}
+            <div className="flex w-full max-w-full min-w-0 flex-col gap-1 sm:w-auto">
               <label htmlFor="event-filter" className="text-sm font-medium">
                 {t("filterLabel")}
               </label>
@@ -184,7 +189,7 @@ async function LeadersContent({
                 id="event-filter"
                 name="event"
                 defaultValue={selectedEvent}
-                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                className="border-input bg-background h-9 w-full max-w-full rounded-md border px-2 text-sm"
               >
                 <option value="">{t("allEvents")}</option>
                 {events.map((event) => (

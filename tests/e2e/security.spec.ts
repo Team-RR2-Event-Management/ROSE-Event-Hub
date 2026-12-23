@@ -12,8 +12,10 @@
 //   SEC-03/04  a leader sees only their own data and can't change anything;
 //   SEC-05     a booking without the 18+ tick is refused (by book_slot and by the table itself);
 //   SEC-06     Manage my booking's lookup is rate-limited (5 failures in 15 minutes);
-//   SEC-07     the purge wipes names, emails, references and links of events more than 7 days
-//              old (by the database's UTC date), and leaves newer events alone.
+//   SEC-07     the purge wipes names, emails, references and links of events 7 days old or more
+//              (by the database's UTC date), and leaves newer events alone;
+//   SEC-08     it also wipes cancelled bookings and lapsed offers a day after they ended
+//              (22 Dec 2026, retention fixes), and leaves recent and live ones alone.
 //
 // Where it fits: it runs with the other real-database specs (npm run test:e2e with
 // E2E_STAFF_EMAIL and E2E_STAFF_PASSWORD set, which switches the test server to .env.local's real
@@ -361,14 +363,15 @@ test.describe("security, real database", () => {
   })
 
   // Data retention (privacy notice, "How long we keep it"): the purge wipes the first name,
-  // email and reference, and deletes the email-link tokens, of events dated more than 7 days
-  // before the database's (UTC) date; an event exactly 7 days old is kept until the next night.
+  // email and reference, and deletes the email-link tokens, of events dated 7 days or more
+  // before the database's (UTC) date; an event 6 days old is kept. (Changed 22 Dec 2026 by
+  // migration 20261222000000: before, an event exactly 7 days old was kept a night longer.)
   // The booking rows stay (with their status) for the past-events counts.
-  test("SEC-07 the purge wipes personal details of events more than 7 days old", async () => {
+  test("SEC-07 the purge wipes personal details of events 7 days old or more", async () => {
     const db = admin()
     // The purge compares with the database's date (UTC), so the seeded dates are UTC dates too.
-    const old = await makeEvent(`E2E security purge old ${stamp}`, dayFromToday(-8))
-    const recent = await makeEvent(`E2E security purge recent ${stamp}`, dayFromToday(-7))
+    const old = await makeEvent(`E2E security purge old ${stamp}`, dayFromToday(-7))
+    const recent = await makeEvent(`E2E security purge recent ${stamp}`, dayFromToday(-6))
 
     /** Inserts an attended past booking directly (book_slot refuses times that have started). */
     async function pastBooking(eventId: string, slotId: string, tag: string) {
@@ -428,8 +431,69 @@ test.describe("security, real database", () => {
       .single()
     expect(oldEvent?.purged_at).not.toBeNull()
 
-    // Exactly 7 days old (UTC): not purged yet. (If this test runs in the few hours when this
+    // 6 days old (UTC): not purged yet. (If this test runs in the few hours when this
     // computer's date and the database's UTC date differ, this boundary can shift by a day.)
     expect((await read(recentBooking))?.first_name).toBe("Past")
+  })
+
+  // Team review item 2 (22 Dec 2026): a cancelled booking or a lapsed offer no longer holds a
+  // place, so its first name, email, reference and links are wiped once it ended more than a
+  // day ago, long before its event is purged. Its row and status stay, for the counts. A
+  // booking cancelled an hour ago keeps its details (its cancellation email and the staff
+  // "Recent cancellations" list still need them), and a live booking is never touched.
+  // updated_at is set directly at insert (the trigger only overwrites it on update), to stand
+  // for "cancelled two days ago".
+  test("SEC-08 the purge wipes cancelled bookings and lapsed offers after a day", async () => {
+    const db = admin()
+    const { data: slots } = await db.from("time_slots").select("id").eq("event_id", seed.eventA)
+    const slotId = (slots ?? [])[0]?.id as string
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
+
+    /** Inserts a booking on event A with this status, last changed `hours` ago. */
+    async function booking(tag: string, status: string, hours: number) {
+      const { data, error } = await db
+        .from("bookings")
+        .insert({
+          event_id: seed.eventA,
+          slot_id: slotId,
+          first_name: "Gone",
+          email: `delivered+sec-${tag}-${stamp}@resend.dev`,
+          reference: `C${tag.toUpperCase()}${String(stamp).slice(-5)}`,
+          status,
+          is_18_plus: true,
+          consent_at: hoursAgo(hours + 1),
+          created_at: hoursAgo(hours + 1),
+          updated_at: hoursAgo(hours),
+        })
+        .select("id")
+        .single()
+      if (error) throw new Error(`seeding a ${status} booking failed: ${error.code}`)
+      return data.id as string
+    }
+    const oldCancel = await booking("oc", "cancelled", 48)
+    const oldLapse = await booking("ol", "expired", 48)
+    const newCancel = await booking("nc", "cancelled", 1)
+
+    const { error } = await db.rpc("purge_old_bookings")
+    expect(error).toBeNull()
+
+    const details = async (id: string) =>
+      (
+        await db
+          .from("bookings")
+          .select("first_name, email, reference, status")
+          .eq("id", id)
+          .single()
+      ).data
+    expect(await details(oldCancel)).toEqual({
+      first_name: null,
+      email: null,
+      reference: null,
+      status: "cancelled",
+    })
+    expect((await details(oldLapse))?.email).toBeNull()
+    expect((await details(newCancel))?.first_name).toBe("Gone")
+    // The live booking seeded in beforeAll (booked through book_slot) is untouched.
+    expect((await details(seed.bookingA))?.first_name).toBe("Sec")
   })
 })
