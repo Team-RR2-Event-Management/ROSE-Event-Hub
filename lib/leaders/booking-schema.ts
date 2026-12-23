@@ -14,6 +14,9 @@
 // - the leader can confirm a repeat booking of the same first name (confirmDuplicate).
 // The tick boxes are checked by the action itself before this schema runs, so they aren't
 // fields here. The leader's id is never a field: it comes from the login (requireLeader).
+// First, so Zod skips its eval probe before any schema here is defined (the
+// Content-Security-Policy blocks eval; see lib/zod-csp.ts; 22 Dec 2026).
+import "@/lib/zod-csp"
 import { z } from "zod"
 
 import type { BookingError } from "@/lib/booking/errors"
