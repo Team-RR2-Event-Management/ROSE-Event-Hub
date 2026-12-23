@@ -10,8 +10,9 @@ import { expect, test } from "@playwright/test"
 
 test.describe("privacy notice, any database", () => {
   // The page must name the demo contact, say how long details are kept, and pass axe in both
-  // languages. The retention lines are the team's wording ("up to 9 days" / "sehingga 9 hari"),
-  // which replaced the earlier "7 days after the event". The demo address appears twice (contact
+  // languages. The retention lines say "until 7 days after the event" / "sehingga 7 hari selepas
+  // acara" (team feedback, 23 Dec 2026), matching the consent tick box and the nightly deletion
+  // job; the line naming Malaysia's PDPA is checked too. The demo address appears twice (contact
   // details and complaints), so the first link is checked. Axe runs on the full, longer page,
   // which now includes lists, a description list and an <address>.
   test("PRIV-E2E-01 shows the notice with the demo contact in English and Malay", async ({
@@ -22,12 +23,14 @@ test.describe("privacy notice, any database", () => {
     await expect(
       page.getByRole("link", { name: "privacy@rose-demo.example" }).first(),
     ).toHaveAttribute("href", "mailto:privacy@rose-demo.example")
-    await expect(page.getByText("for up to 9 days")).toBeVisible()
+    await expect(page.getByText("until 7 days after the event")).toBeVisible()
+    await expect(page.getByText("Personal Data Protection Act 2010 (PDPA)")).toBeVisible()
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
     await page.goto("/ms/privacy")
     await expect(page.getByRole("heading", { level: 1, name: "Notis privasi" })).toBeVisible()
-    await expect(page.getByText("sehingga 9 hari")).toBeVisible()
+    await expect(page.getByText("sehingga 7 hari selepas acara")).toBeVisible()
+    await expect(page.getByText("Akta Perlindungan Data Peribadi 2010 (PDPA)")).toBeVisible()
     // The team's Malay notice ends with its translation note.
     await expect(page.getByText("Terjemahan dibuat oleh Claude.ai")).toBeVisible()
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])

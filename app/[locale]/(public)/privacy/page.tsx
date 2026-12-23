@@ -137,9 +137,13 @@ export default async function PrivacyPage() {
         <p className="font-medium">{t("demoNote")}</p>
       </Part>
 
-      {/* Contact details: a made-up demo address on a reserved domain (it can't reach anyone). */}
+      {/* Contact details: a made-up demo address on a reserved domain (it can't reach anyone).
+          Below it, the line naming the two data protection laws the notice follows: the UK GDPR
+          (the rest of the notice is built around it) and Malaysia's PDPA, since the women who
+          book live in Malaysia (team feedback, 23 Dec 2026). */}
       <Part title={t("contactTitle")}>
         <ContactEmail label={t("emailLabel")} />
+        <p>{t("pdpaNote")}</p>
       </Part>
 
       {/* What is collected, why, the no-tracking promise and how to cancel. The category is a
