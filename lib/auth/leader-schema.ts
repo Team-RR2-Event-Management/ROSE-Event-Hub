@@ -9,6 +9,9 @@
 //
 // This file has no "use server" or "server-only", because the form (a Client Component)
 // also imports the state type, the starting state and the resend wait from here.
+// First, so Zod skips its eval probe before any schema here is defined (the
+// Content-Security-Policy blocks eval; see lib/zod-csp.ts; 22 Dec 2026).
+import "@/lib/zod-csp"
 import { z } from "zod"
 
 /**
