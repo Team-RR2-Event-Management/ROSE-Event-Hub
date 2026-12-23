@@ -916,14 +916,14 @@
     "whoSupabase": "Supabase menyimpan butiran tempahan dalam pangkalan datanya.",
     "whoResend": "Resend menghantar e-mel.",
     "keepTitle": "Berapa lama kami menyimpannya",
-    "keepBody": "Nama, e-mel dan rujukan tempahan anda dipadam secara automatik {days} hari selepas acara. Hanya jumlah, seperti bilangan yang hadir, disimpan.",
+    "keepBody": "Nama, e-mel dan rujukan tempahan anda dipadam secara automatik {days} hari selepas acara. Jika anda membatalkan tempahan, atau tempat yang ditawarkan tamat tempoh, butiran itu dipadam sehari kemudian. Hanya jumlah, seperti bilangan yang hadir, disimpan.",
     "trackingTitle": "Tiada penjejakan",
     "trackingBody": "Pautan ketua hanya mengira tempahan. Kami tidak merekod alamat IP anda atau menjejak anda di internet.",
     "choicesTitle": "Pilihan anda",
-    "choicesBody": "Anda boleh membatalkan tempahan pada bila-bila masa sebelum temu janji anda, yang akan mengeluarkan anda daripada acara.",
+    "choicesBody": "Anda boleh membatalkan tempahan pada bila-bila masa sebelum temu janji anda, yang akan mengeluarkan anda daripada acara. Butiran anda kemudian dipadam dalam masa sehari.",
     "choicesLink": "Urus tempahan saya",
     "contactTitle": "Soalan",
-    "contactBody": "Untuk soalan tentang butiran anda, atau untuk meminta ia dipadam lebih awal, e-mel:",
+    "contactBody": "Untuk memadam butiran anda lebih awal, batalkan tempahan anda melalui Urus tempahan saya, atau e-mel kami dan kami akan membatalkannya untuk anda. Untuk soalan lain tentang butiran anda, e-mel:",
     "backHome": "Kembali ke laman utama"
   },
   "Tables": {

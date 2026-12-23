@@ -916,14 +916,14 @@
     "whoSupabase": "Supabase stores the booking details in its database.",
     "whoResend": "Resend sends the emails.",
     "keepTitle": "How long we keep it",
-    "keepBody": "Your name, email and booking reference are deleted automatically {days} days after the event. Only totals, such as how many people came, are kept.",
+    "keepBody": "Your name, email and booking reference are deleted automatically {days} days after the event. If you cancel, or an offered place runs out, they are deleted a day later. Only totals, such as how many people came, are kept.",
     "trackingTitle": "No tracking",
     "trackingBody": "Leader links count bookings only. We don't record your IP address or follow you around the web.",
     "choicesTitle": "Your choices",
-    "choicesBody": "You can cancel your booking at any time before your appointment, which removes you from the event.",
+    "choicesBody": "You can cancel your booking at any time before your appointment, which removes you from the event. Your details are then deleted within a day.",
     "choicesLink": "Manage my booking",
     "contactTitle": "Questions",
-    "contactBody": "For questions about your details, or to ask for them to be deleted sooner, email:",
+    "contactBody": "To have your details deleted sooner, cancel your booking with Manage my booking, or email us and we will cancel it for you. For any other question about your details, email:",
     "backHome": "Back to the home page"
   },
   "Tables": {
