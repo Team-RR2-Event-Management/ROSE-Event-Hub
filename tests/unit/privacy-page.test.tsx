@@ -132,4 +132,31 @@ describe("privacy notice page", () => {
     expect(screen.getAllByRole("link", { name: "laman web ICO" })).toHaveLength(2)
     expect(screen.getByText(ms.Privacy.translationNote)).toBeTruthy()
   })
+
+  // Team feedback (23 Dec 2026), in both languages:
+  // - the notice names Malaysia's PDPA, inside the Contact details part, as the PM asked;
+  // - the retention line says "7 days after the event", like the consent tick box and the
+  //   nightly deletion job, instead of the template's "up to 9 days";
+  // - the template phrase about delivering goods and third-party referrals is gone, since ROSE
+  //   only books screening places.
+  // Reading the PDPA line from within the Contact details <section> proves it sits there and
+  // not elsewhere on the page.
+  it("PRIV-PAGE-07 names the PDPA under the contact details and keeps data until 7 days after the event", async () => {
+    for (const [lang, sevenDays] of [
+      [en, "until 7 days after the event"],
+      [ms, "sehingga 7 hari selepas acara"],
+    ] as const) {
+      messages = lang
+      const { container } = render(await PrivacyPage())
+      const contact = screen.getByRole("heading", { level: 2, name: lang.Privacy.contactTitle })
+      const part = contact.closest("section") as HTMLElement
+      expect(within(part).getByText(lang.Privacy.pdpaNote)).toBeTruthy()
+      expect(lang.Privacy.pdpaNote).toContain("PDPA")
+      expect(screen.getByText(new RegExp(sevenDays))).toBeTruthy()
+      expect(container.textContent).not.toMatch(
+        /9 days|9 hari|third party referrals|rujukan pihak ketiga/,
+      )
+      cleanup()
+    }
+  })
 })
